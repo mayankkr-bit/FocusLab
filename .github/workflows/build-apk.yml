@@ -26,6 +26,13 @@ jobs:
           npm install
           npx cap add android
           npx @capacitor/assets generate --android
+
+      - name: Configure Firebase Google Sign-In
+        run: |
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+          echo -e "\next {\n    rgcfaIncludeGoogle = true\n}" >> android/variables.gradle
           npx cap sync android
 
       - name: Inject AdMob App ID into AndroidManifest.xml
@@ -34,11 +41,15 @@ jobs:
           ADMOB_ID="ca-app-pub-3940256099942544~3347511713"
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"${ADMOB_ID}\"/>\n    </application>|" "$MANIFEST"
 
-      - name: Build Debug APK
+      - name: Print Debug SHA-1 Fingerprint
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew signingReport
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

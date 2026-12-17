@@ -1513,6 +1513,60 @@
         </div>
 
       </div>
+    
+      <div class="surface-card" style="padding:14px;border-radius:20px;">
+        <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;" class="text-sub">Gift Code</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="fl-gift-input" type="text" class="fl-input font-num" placeholder="Enter gift code" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;padding:10px 12px;font-size:13px;letter-spacing:.04em;" />
+          <button type="button" onclick="redeemFLGiftCode()" class="primary-cta" style="padding:10px 15px;font-size:12px;flex-shrink:0;">Redeem</button>
+        </div>
+        <div id="fl-gift-msg" style="font-size:11px;font-weight:700;margin-top:8px;display:none;"></div>
+      </div>
+
+      <div class="surface-card" style="padding:14px;border-radius:20px;">
+        <div class="flex-between" style="margin-bottom:10px;gap:8px;">
+          <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;" class="text-sub">Account &amp; Privacy</div>
+          <span id="fl-acct-badge" style="font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--bg-subtle);color:var(--text-sub);">Guest Mode</span>
+        </div>
+
+        <div id="fl-acct-email-row" style="display:none;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(5,150,105,0.25);margin-bottom:10px;">
+          <span style="width:8px;height:8px;border-radius:999px;background:var(--emerald);flex-shrink:0;"></span>
+          <div style="min-width:0;">
+            <div style="font-size:11.5px;font-weight:800;color:var(--emerald);">Signed in with Google</div>
+            <div id="fl-acct-email-txt" class="text-sub" style="font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <!-- Guest-Only Connect Account Button -->
+          <button id="fl-guest-signin-btn" type="button" onclick="connectGoogleFromSettings()" class="primary-cta flex-center" style="width:100%;padding:12px 14px;font-size:13px;gap:9px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" style="background:#FFFFFF;border-radius:999px;padding:2px;flex-shrink:0;"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+            <span>Connect Google Account</span>
+          </button>
+
+          <button type="button" onclick="openFLPrivacy()" class="pill-btn flex-between" style="width:100%;padding:11px 13px;font-size:13px;font-weight:800;">
+            <span>Privacy Policy</span>
+            <span class="text-sub">→</span>
+          </button>
+
+          <!-- Signed-In Only Buttons -->
+          <button id="fl-signout-btn" type="button" onclick="signOutFLAccount()" class="pill-btn flex-between" style="display:none;width:100%;padding:11px 13px;font-size:13px;font-weight:800;">
+            <span>Sign Out</span>
+            <span class="text-sub">↪</span>
+          </button>
+          <button id="fl-delete-btn" type="button" onclick="deleteFLAccount()" class="pill-btn flex-between" style="display:none;width:100%;padding:11px 13px;font-size:13px;font-weight:800;background:var(--accent-soft);border-color:var(--border-accent);color:var(--accent);">
+            <span>Delete Account &amp; Data</span>
+            <span>🗑</span>
+          </button>
+        </div>
+
+        <p id="fl-acct-note-guest" class="text-mut" style="font-size:10.5px;margin:10px 0 0;line-height:1.45;">
+          Sign in with Google to connect your current progress, streaks, and coins to your account.
+        </p>
+        <p id="fl-acct-note-signed" class="text-mut" style="display:none;font-size:10.5px;margin:10px 0 0;line-height:1.45;">
+          Sign out keeps your account safe. Deleting your account permanently removes your FocusLab sign-in and clears all locally stored progress on this device.
+        </p>
+      </div>
     </section>
 
     <!-- VIEW 1: TRAINING HUB -->
@@ -7040,7 +7094,7 @@
       if (done || state.onboarded) return;
       const ov = document.createElement('div');
       ov.id = 'lang-welcome';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:var(--bg-page);overflow-y:auto;display:flex;flex-direction:column;align-items:center;transition:opacity .35s ease;';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:var(--bg-page);overflow-y:auto;display:flex;flex-direction:column;align-items:center;transition:opacity .35s ease;';
       const opts = [['en', 'English']].concat(Object.entries(LANGS).map(([c, v]) => [c, v[0]]));
       ov.innerHTML = `<div style="width:100%;max-width:420px;padding:36px 18px 28px;margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;">
         <div class="stagger-card">${getCoachAvatarSVG(84, 'happy')}</div>
@@ -14232,206 +14286,621 @@
 
   </script>
   <!-- ================================================== -->
-<!-- FocusLab Full-Screen Google Login Page             -->
+<!-- FocusLab Full-Screen Google Login Page (Themed)    -->
 <!-- ================================================== -->
-<div id="fl-login-page" style="position:fixed; inset:0; z-index:9995; background:radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F8FAFC 100%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:64px 24px 44px; box-sizing:border-box; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+<div id="fl-login-page" style="position:fixed; inset:0; z-index:9995; background:var(--bg-page, #F9FAFB); color:var(--text-main, #0F172A); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:64px 24px 44px; box-sizing:border-box; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
   <div></div>
 
   <div style="width:100%; max-width:340px; display:flex; flex-direction:column; align-items:center; text-align:center;">
     <!-- Logo Card -->
-    <div style="width:88px; height:88px; border-radius:26px; background:#FFFFFF; border:1px solid #E2E8F0; box-shadow:0 12px 30px rgba(220,38,38,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
+    <div style="width:88px; height:88px; border-radius:26px; background:var(--bg-card, #FFFFFF); border:1px solid var(--border-soft, #E2E8F0); box-shadow:0 12px 30px rgba(220,38,38,0.14); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
       <svg width="52" height="52" viewBox="0 0 100 100">
-        <path d="M50 4 L53.2 12 L61 15.2 L53.2 18.4 L50 26.4 L46.8 18.4 L39 15.2 L46.8 12 Z" fill="#DC2626"/>
-        <path d="M38 30 H62 M41 30 V42 L20 84 A6 6 0 0 0 25.4 92 H74.6 A6 6 0 0 0 80 84 L59 42 V30" stroke="#0F172A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"/>
-        <path d="M29.5 64 C38 59, 44 65, 52 63 C60 61, 66 65, 70.5 64 L77 83.5 A3 3 0 0 1 74.2 88 H25.8 A3 3 0 0 1 23 83.5 Z" fill="#DC2626"/>
+        <path d="M50 4 L53.2 12 L61 15.2 L53.2 18.4 L50 26.4 L46.8 18.4 L39 15.2 L46.8 12 Z" fill="var(--accent, #DC2626)"/>
+        <path d="M38 30 H62 M41 30 V42 L20 84 A6 6 0 0 0 25.4 92 H74.6 A6 6 0 0 0 80 84 L59 42 V30" stroke="var(--text-main, #0F172A)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="var(--bg-card, #FFFFFF)"/>
+        <path d="M29.5 64 C38 59, 44 65, 52 63 C60 61, 66 65, 70.5 64 L77 83.5 A3 3 0 0 1 74.2 88 H25.8 A3 3 0 0 1 23 83.5 Z" fill="var(--accent, #DC2626)"/>
         <circle cx="50" cy="74" r="9.5" stroke="#FFFFFF" stroke-width="2.6" fill="none"/>
         <circle cx="50" cy="74" r="3.4" fill="#FFFFFF"/>
       </svg>
     </div>
 
-    <h1 style="font-size:30px; font-weight:800; color:#0F172A; margin:0; letter-spacing:-0.03em;">
-      Focus<span style="color:#DC2626;">Lab</span>
-    </h1>
-    <p style="font-size:13px; color:#64748B; margin:8px 0 32px; line-height:1.5; max-width:260px;">
-      Sign in to save your IQ scores, streaks, and brain training progress across devices.
-    </p>
+    <h1 style="font-size:30px; font-weight:800; color:var(--text-main, #0F172A); margin:0; letter-spacing:-0.03em;">Focus<span style="color:var(--accent, #DC2626);">Lab</span></h1>
+    <p class="text-sub" style="font-size:13px; margin:8px 0 32px; line-height:1.5; max-width:260px;">Sign in to save your IQ scores, streaks, and brain training progress across devices.</p>
 
     <!-- Google Sign-In Button -->
-    <button onclick="signInWithGoogle()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:#FFFFFF; color:#0F172A; border:1.5px solid #CBD5E1; padding:14px 18px; border-radius:16px; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(15,23,42,0.06);">
+    <button type="button" onclick="signInWithGoogle(false)" class="tactile-btn" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 18px; border-radius:16px; font-size:15px; font-weight:700;">
       <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-      Continue with Google
+      <span>Continue with Google</span>
     </button>
 
     <!-- Skip / Guest Option -->
-    <button onclick="skipLogin()" style="margin-top:16px; background:none; border:none; color:#64748B; font-size:13px; font-weight:700; cursor:pointer; padding:8px 16px;">
-      Continue as Guest →
-    </button>
+    <button type="button" onclick="skipLogin()" class="text-sub" style="margin-top:16px; background:none; border:none; font-size:13px; font-weight:700; cursor:pointer; padding:8px 16px; font-family:inherit;"><span>Continue as Guest →</span></button>
   </div>
 
-  <div style="font-size:11px; color:#94A3B8; font-weight:600;">
-    Secure sign-in powered by Google Firebase
+  <div class="text-mut" style="font-size:11px; font-weight:600;"><span>Secure sign-in powered by Google Firebase</span></div>
+</div>
+
+<!-- ================================================== -->
+<!-- FocusLab Privacy Policy Modal (Themed)             -->
+<!-- ================================================== -->
+<div id="fl-privacy-modal" class="modal-overlay" onclick="if(event.target===this)closeFLPrivacy()" style="display:none; z-index:9997;">
+  <div class="modal-sheet" style="max-width:380px; max-height:82vh; display:flex; flex-direction:column; padding:20px;">
+    <div class="flex-between" style="margin-bottom:12px;">
+      <h2 style="margin:0; font-size:18px; font-weight:800;">Privacy Policy</h2>
+      <button type="button" onclick="closeFLPrivacy()" class="pill-btn flex-center" style="width:32px; height:32px; border-radius:10px; font-size:18px; font-weight:700; padding:0;">×</button>
+    </div>
+    <div class="text-sub" style="overflow-y:auto; font-size:13px; line-height:1.6; padding-right:4px;">
+      <p style="margin-top:0;"><strong style="color:var(--text-main);">Effective Date:</strong> December 2026</p>
+      <p><strong style="color:var(--text-main);">FocusLab</strong> respects your privacy. This policy explains what information we collect and how it is used.</p>
+      <p><strong style="color:var(--text-main);">1. Information We Collect</strong><br/>When you sign in with Google via Firebase Authentication, we access your basic account info (name, email address, and profile photo). Your brain training scores, age, gender, and settings are stored locally on your device.</p>
+      <p><strong style="color:var(--text-main);">2. Third-Party Services</strong><br/>FocusLab uses Google Firebase (Authentication) and Google AdMob (advertising). These services may collect device identifiers in accordance with Google's Privacy Policy.</p>
+      <p><strong style="color:var(--text-main);">3. Data Retention &amp; Deletion</strong><br/>You can delete your account and clear all locally saved app data at any time inside the app via <em>Settings → Delete Account &amp; Data</em>. You may also request deletion by emailing <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
+      <p><strong style="color:var(--text-main);">4. Contact</strong><br/>Questions about this Privacy Policy can be sent to <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
+    </div>
+    <button type="button" onclick="closeFLPrivacy()" class="primary-cta" style="margin-top:14px; width:100%; border-radius:13px; padding:12px; font-size:13.5px;">Close</button>
+  </div>
+</div>
+
+<!-- ================================================== -->
+<!-- FocusLab App-Themed Confirm & Alert Dialog Modal   -->
+<!-- ================================================== -->
+<div id="fl-dialog-modal" class="modal-overlay" onclick="if(event.target===this)_flResolveDialog(false)" style="display:none; z-index:9999;">
+  <div class="modal-sheet" style="max-width:340px; text-align:center; padding:22px 20px 18px;">
+    <div id="fl-dialog-icon" class="flex-center" style="width:48px; height:48px; border-radius:16px; margin:0 auto 12px; background:var(--accent-soft); color:var(--accent);"></div>
+    <h3 id="fl-dialog-title" style="margin:0; font-size:17px; font-weight:800; letter-spacing:-0.02em; color:var(--text-main);">FocusLab</h3>
+    <p id="fl-dialog-msg" class="text-sub" style="margin:8px 0 0; font-size:12.5px; line-height:1.5; font-weight:600;"></p>
+    <div id="fl-dialog-actions" style="margin-top:18px; display:flex; gap:9px;">
+      <button id="fl-dialog-cancel" type="button" onclick="_flResolveDialog(false)" class="tactile-btn text-sub" style="flex:1; padding:11px 10px; font-size:12.5px; font-weight:800;">Cancel</button>
+      <button id="fl-dialog-ok" type="button" onclick="_flResolveDialog(true)" class="primary-cta" style="flex:1; padding:11px 10px; font-size:12.5px;">OK</button>
+    </div>
   </div>
 </div>
 
 <script>
+  /* ---------- 13-Language Translations for Login, Dialogs & Settings ---------- */
+  (function () {
+    const LOGIN_I18N = {
+      "Sign in to save your IQ scores, streaks, and brain training progress across devices.": {
+        es: "Inicia sesión para guardar tu IQ, rachas y progreso de entrenamiento mental en todos tus dispositivos.",
+        hi: "अपने IQ स्कोर, स्ट्रीक और ब्रेन ट्रेनिंग की प्रगति को सभी डिवाइस पर सेव करने के लिए साइन इन करें।",
+        ar: "سجّل الدخول لحفظ نتائج الذكاء وسلسلة التمارين وتقدّم تدريب الدماغ عبر أجهزتك.",
+        pt: "Entre para salvar seu QI, sequências e progresso de treino mental em todos os dispositivos.",
+        fr: "Connectez-vous pour sauvegarder votre QI, vos séries et vos progrès sur tous vos appareils.",
+        de: "Melde dich an, um deinen IQ, deine Serien und deinen Trainingsfortschritt geräteübergreifend zu speichern.",
+        zh: "登录以在各设备上保存你的智商分数、连续记录和大脑训练进度。",
+        ja: "サインインしてIQスコア、連続記録、脳トレーニングの進捗をデバイス間で保存しましょう。",
+        ko: "로그인하여 IQ 점수, 연속 기록 및 두뇌 훈련 진행 상황을 기기 간에 저장하세요.",
+        ru: "Войдите, чтобы сохранять результаты IQ, серии и прогресс тренировок на всех устройствах.",
+        id: "Masuk untuk menyimpan skor IQ, beruntun, dan progres latihan otak di semua perangkat.",
+        tr: "IQ puanlarınızı, serilerinizi ve beyin antrenmanı ilerlemenizi cihazlar arasında kaydetmek için giriş yapın."
+      },
+      "Continue with Google": {
+        es: "Continuar con Google",
+        hi: "Google के साथ जारी रखें",
+        ar: "المتابعة باستخدام Google",
+        pt: "Continuar com o Google",
+        fr: "Continuer avec Google",
+        de: "Mit Google fortfahren",
+        zh: "使用 Google 继续",
+        ja: "Google で続行",
+        ko: "Google로 계속하기",
+        ru: "Продолжить через Google",
+        id: "Lanjutkan dengan Google",
+        tr: "Google ile Devam Et"
+      },
+      "Connect Google Account": {
+        es: "Conectar cuenta de Google",
+        hi: "Google खाता कनेक्ट करें",
+        ar: "ربط حساب Google",
+        pt: "Conectar conta do Google",
+        fr: "Connecter un compte Google",
+        de: "Google-Konto verbinden",
+        zh: "关联 Google 账号",
+        ja: "Google アカウントを連携",
+        ko: "Google 계정 연결",
+        ru: "Подключить аккаунт Google",
+        id: "Hubungkan Akun Google",
+        tr: "Google Hesabını Bağla"
+      },
+      "Guest Mode": {
+        es: "Modo invitado",
+        hi: "अतिथि मोड",
+        ar: "وضع الضيف",
+        pt: "Modo convidado",
+        fr: "Mode invité",
+        de: "Gastmodus",
+        zh: "访客模式",
+        ja: "ゲストモード",
+        ko: "게스트 모드",
+        ru: "Гостевой режим",
+        id: "Mode Tamu",
+        tr: "Misafir Modu"
+      },
+      "Signed in with Google": {
+        es: "Sesión iniciada con Google",
+        hi: "Google से साइन इन",
+        ar: "تم تسجيل الدخول عبر Google",
+        pt: "Conectado com o Google",
+        fr: "Connecté avec Google",
+        de: "Mit Google angemeldet",
+        zh: "已通过 Google 登录",
+        ja: "Google でサインイン済み",
+        ko: "Google에 로그인됨",
+        ru: "Вход выполнен через Google",
+        id: "Masuk dengan Google",
+        tr: "Google ile giriş yapıldı"
+      },
+      "Continue as Guest →": {
+        es: "Continuar como invitado →",
+        hi: "अतिथि के रूप में जारी रखें →",
+        ar: "المتابعة كضيف ←",
+        pt: "Continuar como convidado →",
+        fr: "Continuer en tant qu'invité →",
+        de: "Als Gast fortfahren →",
+        zh: "以访客身份继续 →",
+        ja: "ゲストとして続行 →",
+        ko: "게스트로 계속하기 →",
+        ru: "Продолжить как гость →",
+        id: "Lanjutkan sebagai Tamu →",
+        tr: "Misafir Olarak Devam Et →"
+      },
+      "Secure sign-in powered by Google Firebase": {
+        es: "Inicio de sesión seguro con Google Firebase",
+        hi: "Google Firebase द्वारा सुरक्षित साइन-इन",
+        ar: "تسجيل دخول آمن بدعم من Google Firebase",
+        pt: "Login seguro com tecnologia Google Firebase",
+        fr: "Connexion sécurisée par Google Firebase",
+        de: "Sichere Anmeldung mit Google Firebase",
+        zh: "由 Google Firebase 提供安全登录支持",
+        ja: "Google Firebase による安全なサインイン",
+        ko: "Google Firebase 기반 보안 로그인",
+        ru: "Безопасный вход через Google Firebase",
+        id: "Masuk aman didukung oleh Google Firebase",
+        tr: "Google Firebase ile güvenli giriş"
+      },
+      "Account & Privacy": {
+        es: "Cuenta y privacidad",
+        hi: "खाता और गोपनीयता",
+        ar: "الحساب والخصوصية",
+        pt: "Conta e privacidade",
+        fr: "Compte et confidentialité",
+        de: "Konto & Datenschutz",
+        zh: "账号与隐私",
+        ja: "アカウントとプライバシー",
+        ko: "계정 및 개인정보",
+        ru: "Аккаунт и конфиденциальность",
+        id: "Akun & Privasi",
+        tr: "Hesap ve Gizlilik"
+      },
+      "Privacy Policy": {
+        es: "Política de privacidad",
+        hi: "गोपनीयता नीति",
+        ar: "سياسة الخصوصية",
+        pt: "Política de privacidade",
+        fr: "Politique de confidentialité",
+        de: "Datenschutzerklärung",
+        zh: "隐私政策",
+        ja: "プライバシーポリシー",
+        ko: "개인정보 처리방침",
+        ru: "Политика конфиденциальности",
+        id: "Kebijakan Privasi",
+        tr: "Gizlilik Politikası"
+      },
+      "Sign Out": {
+        es: "Cerrar sesión",
+        hi: "साइन आउट",
+        ar: "تسجيل الخروج",
+        pt: "Sair",
+        fr: "Se déconnecter",
+        de: "Abmelden",
+        zh: "退出登录",
+        ja: "サインアウト",
+        ko: "로그아웃",
+        ru: "Выйти",
+        id: "Keluar",
+        tr: "Çıkış Yap"
+      },
+      "Gift Code": {
+        es: "Código de regalo",
+        hi: "गिफ्ट कोड",
+        ar: "رمز الهدية",
+        pt: "Código de presente",
+        fr: "Code cadeau",
+        de: "Geschenkcode",
+        zh: "礼品码",
+        ja: "ギフトコード",
+        ko: "기프트 코드",
+        ru: "Подарочный код",
+        id: "Kode Hadiah",
+        tr: "Hediye Kodu"
+      },
+      "Redeem": {
+        es: "Canjear",
+        hi: "रिडीम करें",
+        ar: "استرداد",
+        pt: "Resgatar",
+        fr: "Utiliser",
+        de: "Einlösen",
+        zh: "兑换",
+        ja: "引き換える",
+        ko: "사용",
+        ru: "Активировать",
+        id: "Tukar",
+        tr: "Kullan"
+      },
+      "Delete Account & Data": {
+        es: "Eliminar cuenta y datos",
+        hi: "खाता और डेटा हटाएं",
+        ar: "حذف الحساب والبيانات",
+        pt: "Excluir conta e dados",
+        fr: "Supprimer le compte et les données",
+        de: "Konto & Daten löschen",
+        zh: "删除账号和数据",
+        ja: "アカウントとデータを削除",
+        ko: "계정 및 데이터 삭제",
+        ru: "Удалить аккаунт и данные",
+        id: "Hapus Akun & Data",
+        tr: "Hesabı ve Verileri Sil"
+      },
+      "Cancel": {
+        es: "Cancelar",
+        hi: "रद्द करें",
+        ar: "إلغاء",
+        pt: "Cancelar",
+        fr: "Annuler",
+        de: "Abbrechen",
+        zh: "取消",
+        ja: "キャンセル",
+        ko: "취소",
+        ru: "Отмена",
+        id: "Batal",
+        tr: "İptal"
+      }
+    };
+
+    try {
+      if (typeof K !== 'undefined' && typeof EX !== 'undefined' && typeof LANGS !== 'undefined') {
+        Object.entries(LOGIN_I18N).forEach(([k, v]) => {
+          if (EX[k] === undefined) {
+            const idx = K.length;
+            K.push(k);
+            EX[k] = idx;
+            Object.keys(LANGS).forEach(code => {
+              LANGS[code][1][idx] = v[code] || k;
+            });
+          }
+        });
+        if (typeof setLang === 'function' && typeof lang !== 'undefined') {
+          setLang(lang);
+        }
+      }
+    } catch (e) {}
+  })();
+
+  /* ---------- Custom App-Themed Dialog Engine (Zero Browser Alerts/Confirms) ---------- */
+  var _flDialogResolver = null;
+  function _flResolveDialog(result) {
+    var modal = document.getElementById('fl-dialog-modal');
+    if (modal) modal.style.display = 'none';
+    if (_flDialogResolver) {
+      var fn = _flDialogResolver;
+      _flDialogResolver = null;
+      fn(Boolean(result));
+    }
+  }
+
+  function _flOpenDialog(opts) {
+    return new Promise(function (resolve) {
+      _flDialogResolver = resolve;
+      var modal = document.getElementById('fl-dialog-modal');
+      var iconEl = document.getElementById('fl-dialog-icon');
+      var titleEl = document.getElementById('fl-dialog-title');
+      var msgEl = document.getElementById('fl-dialog-msg');
+      var cancelBtn = document.getElementById('fl-dialog-cancel');
+      var okBtn = document.getElementById('fl-dialog-ok');
+      if (!modal) { resolve(false); return; }
+
+      var tone = opts.tone || 'accent';
+      var toneStyles = {
+        accent:  { bg: 'var(--accent-soft)',  fg: 'var(--accent)',  svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' },
+        danger:  { bg: 'var(--accent-soft)',  fg: 'var(--accent)',  svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' },
+        signout: { bg: 'var(--blue-soft)',    fg: 'var(--blue)',    svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' },
+        success: { bg: 'var(--emerald-soft)', fg: 'var(--emerald)', svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' }
+      };
+      var st = toneStyles[tone] || toneStyles.accent;
+      iconEl.style.background = st.bg;
+      iconEl.style.color = st.fg;
+      iconEl.innerHTML = st.svg;
+
+      titleEl.textContent = opts.title || 'FocusLab';
+      msgEl.textContent = opts.message || '';
+      okBtn.textContent = opts.okText || 'OK';
+
+      if (opts.showCancel) {
+        cancelBtn.style.display = 'block';
+        cancelBtn.textContent = opts.cancelText || 'Cancel';
+      } else {
+        cancelBtn.style.display = 'none';
+      }
+
+      modal.style.display = 'flex';
+      if (typeof sound !== 'undefined' && sound.tap) sound.tap();
+    });
+  }
+
+  function flAlert(title, message, tone) {
+    return _flOpenDialog({ title: title, message: message, tone: tone || 'accent', showCancel: false, okText: 'OK' });
+  }
+
+  function flConfirm(title, message, okText, tone) {
+    return _flOpenDialog({ title: title, message: message, tone: tone || 'accent', showCancel: true, okText: okText || 'Confirm', cancelText: 'Cancel' });
+  }
+
+  /* ---------- Auth State & Settings Account UI Sync ---------- */
+  function isFLSignedIn() {
+    try { return localStorage.getItem('fl_logged_in') === '1'; } catch (e) { return false; }
+  }
+
+  function updateFLAccountSettingsUI() {
+    var signedIn = isFLSignedIn();
+    var badge = document.getElementById('fl-acct-badge');
+    var emailRow = document.getElementById('fl-acct-email-row');
+    var emailTxt = document.getElementById('fl-acct-email-txt');
+    var guestBtn = document.getElementById('fl-guest-signin-btn');
+    var signoutBtn = document.getElementById('fl-signout-btn');
+    var deleteBtn = document.getElementById('fl-delete-btn');
+    var noteGuest = document.getElementById('fl-acct-note-guest');
+    var noteSigned = document.getElementById('fl-acct-note-signed');
+
+    if (badge) {
+      badge.textContent = signedIn ? 'Signed In' : 'Guest Mode';
+      badge.style.background = signedIn ? 'var(--emerald-soft)' : 'var(--bg-subtle)';
+      badge.style.color = signedIn ? 'var(--emerald)' : 'var(--text-sub)';
+    }
+    if (emailRow) {
+      emailRow.style.display = signedIn ? 'flex' : 'none';
+      if (emailTxt) {
+        var em = '', nm = '';
+        try { em = localStorage.getItem('fl_user_email') || ''; nm = localStorage.getItem('fl_user_name') || ''; } catch (e) {}
+        emailTxt.textContent = em || nm || 'Connected';
+      }
+    }
+    if (guestBtn) guestBtn.style.display = signedIn ? 'none' : 'flex';
+    if (signoutBtn) signoutBtn.style.display = signedIn ? 'flex' : 'none';
+    if (deleteBtn) deleteBtn.style.display = signedIn ? 'flex' : 'none';
+    if (noteGuest) noteGuest.style.display = signedIn ? 'none' : 'block';
+    if (noteSigned) noteSigned.style.display = signedIn ? 'block' : 'none';
+  }
+
+  function syncHeaderMetricsNow() {
+    try {
+      if (typeof state !== 'undefined') {
+        var cd = document.getElementById('coins-display');
+        if (cd) cd.textContent = state.coins;
+        var stEl = document.getElementById('header-streak-lbl');
+        if (stEl) stEl.textContent = (state.streak || 1) + 'd Streak';
+        if (typeof computeCognitiveRank === 'function') {
+          var rank = computeCognitiveRank();
+          var rp = document.getElementById('header-rank-pill');
+          if (rp) rp.textContent = rank.name;
+          var cr = document.getElementById('header-crests-lbl');
+          if (cr) cr.textContent = rank.crests + ' Crests';
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Hook into renderSettings & renderToday so Account UI and Header Coins are always fresh
+  if (typeof renderSettings === 'function') {
+    var _origRenderSettingsV36 = renderSettings;
+    renderSettings = function () {
+      _origRenderSettingsV36.apply(this, arguments);
+      updateFLAccountSettingsUI();
+      syncHeaderMetricsNow();
+    };
+  }
+  if (typeof renderToday === 'function') {
+    var _origRenderTodayV36 = renderToday;
+    renderToday = function () {
+      _origRenderTodayV36.apply(this, arguments);
+      syncHeaderMetricsNow();
+    };
+  }
+
   function hideLoginPage() {
     var page = document.getElementById('fl-login-page');
     if (page) page.style.display = 'none';
   }
 
   function skipLogin() {
-    localStorage.setItem('fl_skipped_login', '1');
+    try { localStorage.setItem('fl_skipped_login', '1'); } catch (e) {}
     hideLoginPage();
+    updateFLAccountSettingsUI();
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(fromSettings) {
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
-        const result = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+        var result = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
         if (result && result.user) {
-          localStorage.setItem('fl_logged_in', '1');
+          try {
+            localStorage.setItem('fl_logged_in', '1');
+            localStorage.removeItem('fl_skipped_login');
+            if (result.user.email) localStorage.setItem('fl_user_email', result.user.email);
+            if (result.user.displayName) localStorage.setItem('fl_user_name', result.user.displayName);
+          } catch (e) {}
           hideLoginPage();
+          updateFLAccountSettingsUI();
+          if (fromSettings) {
+            if (typeof sound !== 'undefined' && sound.celebrate) sound.celebrate();
+            await flAlert('Account Connected', 'Your Google account is now linked and your FocusLab progress is safe.', 'success');
+          }
         }
       } else {
-        alert('Google Sign-In works inside the installed FocusLab Android app.');
+        await flAlert('Android App Required', 'Google Sign-In works inside the installed FocusLab Android app.', 'accent');
       }
     } catch (err) {
-      alert('Login error: ' + (err && err.message ? err.message : JSON.stringify(err)));
+      var errMsg = (err && err.message) ? err.message : String(err || 'Unknown error');
+      await flAlert('Sign-In Failed', 'Could not sign in: ' + errMsg, 'danger');
     }
   }
 
-  document.addEventListener('DOMContentLoaded', async function () {
-    if (localStorage.getItem('fl_skipped_login') === '1' || localStorage.getItem('fl_logged_in') === '1') {
-      hideLoginPage();
-      return;
-    }
-    try {
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
-        const res = await window.Capacitor.Plugins.FirebaseAuthentication.getCurrentUser();
-        if (res && res.user) hideLoginPage();
-      }
-    } catch (e) {}
-  });
-</script>
-  <!-- ================================================== -->
-<!-- FocusLab Account Settings, Sign Out & Privacy      -->
-<!-- ================================================== -->
-
-<!-- Floating Settings Gear Button -->
-<button id="fl-settings-fab" onclick="openFLSettings()" title="Settings" style="position:fixed; top:16px; right:16px; z-index:9980; width:40px; height:40px; border-radius:12px; background:#FFFFFF; border:1px solid #E2E8F0; box-shadow:0 4px 12px rgba(15,23,42,0.08); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-</button>
-
-<!-- Settings Modal -->
-<div id="fl-settings-modal" style="display:none; position:fixed; inset:0; z-index:9996; background:rgba(15,23,42,0.45); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
-  <div style="width:100%; max-width:360px; background:#FFFFFF; border-radius:24px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,0.2); box-sizing:border-box;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
-      <h2 style="margin:0; font-size:20px; font-weight:800; color:#0F172A;">Account &amp; Privacy</h2>
-      <button onclick="closeFLSettings()" style="background:#F1F5F9; border:none; width:32px; height:32px; border-radius:10px; font-size:18px; font-weight:700; color:#475569; cursor:pointer;">×</button>
-    </div>
-
-    <!-- Privacy Policy Button -->
-    <button onclick="openFLPrivacy()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:12px; font-size:14px; font-weight:700; color:#0F172A; cursor:pointer;">
-      <span>Privacy Policy</span>
-      <span style="color:#64748B;">→</span>
-    </button>
-
-    <!-- Sign Out Button -->
-    <button onclick="signOutFLAccount()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:12px; font-size:14px; font-weight:700; color:#0F172A; cursor:pointer;">
-      <span>Sign Out</span>
-      <span style="color:#64748B;">↪</span>
-    </button>
-
-    <!-- Delete Account Button -->
-    <button onclick="deleteFLAccount()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#FEF2F2; border:1px solid #FECACA; border-radius:14px; padding:14px 16px; font-size:14px; font-weight:700; color:#DC2626; cursor:pointer;">
-      <span>Delete Account &amp; Data</span>
-      <span>🗑</span>
-    </button>
-
-    <p style="font-size:11px; color:#94A3B8; margin:14px 0 0; line-height:1.45;">
-      Sign out keeps your account safe. Deleting your account permanently removes your FocusLab sign-in and clears all locally stored progress on this device.
-    </p>
-  </div>
-</div>
-
-<!-- Privacy Policy Modal -->
-<div id="fl-privacy-modal" style="display:none; position:fixed; inset:0; z-index:9997; background:rgba(15,23,42,0.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
-  <div style="width:100%; max-width:380px; max-height:80vh; background:#FFFFFF; border-radius:24px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,0.22); box-sizing:border-box; display:flex; flex-direction:column;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-      <h2 style="margin:0; font-size:18px; font-weight:800; color:#0F172A;">Privacy Policy</h2>
-      <button onclick="closeFLPrivacy()" style="background:#F1F5F9; border:none; width:32px; height:32px; border-radius:10px; font-size:18px; font-weight:700; color:#475569; cursor:pointer;">×</button>
-    </div>
-    <div style="overflow-y:auto; font-size:13px; color:#334155; line-height:1.6; padding-right:4px;">
-      <p style="margin-top:0;"><strong>Effective Date:</strong> December 2026</p>
-      <p><strong>FocusLab</strong> respects your privacy. This policy explains what information we collect and how it is used.</p>
-      <p><strong>1. Information We Collect</strong><br/>When you sign in with Google via Firebase Authentication, we access your basic account info (name, email address, and profile photo). Your brain training scores, age, gender, and settings are stored locally on your device.</p>
-      <p><strong>2. Third-Party Services</strong><br/>FocusLab uses Google Firebase (Authentication) and Google AdMob (advertising). These services may collect device identifiers in accordance with Google's Privacy Policy.</p>
-      <p><strong>3. Data Retention &amp; Deletion</strong><br/>You can delete your account and clear all locally saved app data at any time inside the app via <em>Settings → Delete Account &amp; Data</em>. You may also request deletion by emailing <strong>mayankkrdhn@gmail.com</strong>.</p>
-      <p><strong>4. Contact</strong><br/>Questions about this Privacy Policy can be sent to <strong>mayankkrdhn@gmail.com</strong>.</p>
-    </div>
-    <button onclick="closeFLPrivacy()" style="margin-top:14px; width:100%; background:#0F172A; color:#FFFFFF; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:700; cursor:pointer;">Close</button>
-  </div>
-</div>
-
-<script>
-  function openFLSettings() {
-    var m = document.getElementById('fl-settings-modal');
-    if (m) m.style.display = 'flex';
+  function connectGoogleFromSettings() {
+    signInWithGoogle(true);
   }
-  function closeFLSettings() {
-    var m = document.getElementById('fl-settings-modal');
-    if (m) m.style.display = 'none';
-  }
+
   function openFLPrivacy() {
+    if (typeof sound !== 'undefined' && sound.tap) sound.tap();
     var p = document.getElementById('fl-privacy-modal');
     if (p) p.style.display = 'flex';
   }
+
   function closeFLPrivacy() {
+    if (typeof sound !== 'undefined' && sound.tap) sound.tap();
     var p = document.getElementById('fl-privacy-modal');
     if (p) p.style.display = 'none';
   }
 
   async function signOutFLAccount() {
-    var confirmed = confirm('Sign out of your FocusLab account?');
+    if (!isFLSignedIn()) return;
+    var confirmed = await flConfirm('Sign Out', 'Sign out of your FocusLab account? Your account stays safe and you can sign back in anytime.', 'Sign Out', 'signout');
     if (!confirmed) return;
 
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
       }
-      localStorage.removeItem('fl_logged_in');
-      localStorage.removeItem('fl_skipped_login');
-      closeFLSettings();
+      try {
+        localStorage.removeItem('fl_logged_in');
+        localStorage.removeItem('fl_skipped_login');
+        localStorage.removeItem('fl_user_email');
+        localStorage.removeItem('fl_user_name');
+      } catch (e) {}
+      updateFLAccountSettingsUI();
       var loginPage = document.getElementById('fl-login-page');
       if (loginPage) loginPage.style.display = 'flex';
     } catch (err) {
-      alert('Could not sign out: ' + ((err && err.message) ? err.message : 'Please try again.'));
+      await flAlert('Sign-Out Error', 'Could not sign out: ' + ((err && err.message) ? err.message : 'Please try again.'), 'danger');
     }
   }
 
+  function _flHashGift(raw) {
+    var s = "FL@2026#SALT::" + String(raw || "").trim().toUpperCase() + "::MK9";
+    var h1 = 0x811c9dc5 >>> 0;
+    var h2 = 0x9e3779b1 >>> 0;
+    for (var r = 0; r < 7; r++) {
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        h1 = (h1 ^ c) >>> 0;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (h2 ^ (c + (h1 & 0xFF))) >>> 0;
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+        h2 = (h2 ^ (h2 >>> 13)) >>> 0;
+      }
+      h1 = (h1 ^ (h2 >>> 7)) >>> 0;
+      h2 = (h2 ^ (h1 >>> 11)) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function redeemFLGiftCode() {
+    var inp = document.getElementById('fl-gift-input');
+    var msgEl = document.getElementById('fl-gift-msg');
+    if (!inp || !msgEl) return;
+    var val = (inp.value || '').trim().toUpperCase();
+    var show = function (txt, ok) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = ok ? 'var(--emerald)' : 'var(--accent)';
+      msgEl.textContent = txt;
+    };
+    if (!val) {
+      show('Please enter a gift code.', false);
+      return;
+    }
+    var digest = _flHashGift(val);
+    var VAULT = { "3434911681863249": 1000 };
+    var reward = VAULT[digest];
+    if (!reward) {
+      if (typeof sound !== 'undefined' && sound.softMiss) sound.softMiss();
+      show('Invalid gift code.', false);
+      return;
+    }
+    var used = {};
+    try { used = JSON.parse(localStorage.getItem('fl_redeemed_gifts') || '{}'); } catch (e) {}
+    if (used[digest]) {
+      if (typeof sound !== 'undefined' && sound.softMiss) sound.softMiss();
+      show('This gift code has already been redeemed.', false);
+      return;
+    }
+    used[digest] = Date.now();
+    try { localStorage.setItem('fl_redeemed_gifts', JSON.stringify(used)); } catch (e) {}
+
+    if (typeof state !== 'undefined') {
+      state.coins = (state.coins || 0) + reward;
+      if (typeof saveState === 'function') saveState();
+      syncHeaderMetricsNow();
+    }
+    inp.value = '';
+    if (typeof sound !== 'undefined' && sound.celebrate) sound.celebrate();
+    if (typeof launchConfetti === 'function') launchConfetti();
+    show('+' + reward + ' Coins added! You can now unlock all games.', true);
+  }
+
   async function deleteFLAccount() {
-    var confirmed = confirm('Are you sure you want to permanently delete your FocusLab account and clear all saved data?');
+    if (!isFLSignedIn()) return;
+    var confirmed = await flConfirm(
+      'Delete Account & Data',
+      'Are you sure you want to permanently delete your FocusLab account and clear all saved data on this device? This cannot be undone.',
+      'Delete',
+      'danger'
+    );
     if (!confirmed) return;
 
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         await window.Capacitor.Plugins.FirebaseAuthentication.deleteUser();
       }
-      localStorage.clear();
-      alert('Your account and local data have been deleted.');
-      closeFLSettings();
-      var loginPage = document.getElementById('fl-login-page');
-      if (loginPage) loginPage.style.display = 'flex';
+      try { localStorage.clear(); } catch (e) {}
+      updateFLAccountSettingsUI();
+      await flAlert('Account Deleted', 'Your FocusLab account and local data have been permanently removed.', 'success');
+      window.location.reload();
     } catch (err) {
       var msg = (err && err.message) ? err.message : '';
       if (msg.toLowerCase().includes('recent')) {
-        alert('For security, please sign out, sign in again, and then tap Delete Account.');
+        await flAlert('Re-authentication Required', 'For security, please sign out, sign in again, and then tap Delete Account.', 'accent');
       } else {
-        alert('Could not delete account: ' + (msg || 'Please sign in again and retry.'));
+        await flAlert('Delete Failed', 'Could not delete account: ' + (msg || 'Please sign in again and retry.'), 'danger');
       }
     }
   }
-  </script>
-  
-  
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    syncHeaderMetricsNow();
+    updateFLAccountSettingsUI();
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+        var res = await window.Capacitor.Plugins.FirebaseAuthentication.getCurrentUser();
+        if (res && res.user) {
+          try {
+            localStorage.setItem('fl_logged_in', '1');
+            if (res.user.email) localStorage.setItem('fl_user_email', res.user.email);
+            if (res.user.displayName) localStorage.setItem('fl_user_name', res.user.displayName);
+          } catch (e) {}
+          hideLoginPage();
+          updateFLAccountSettingsUI();
+          return;
+        }
+      }
+    } catch (e) {}
+
+    if (localStorage.getItem('fl_skipped_login') === '1' || localStorage.getItem('fl_logged_in') === '1') {
+      hideLoginPage();
+    }
+    updateFLAccountSettingsUI();
+  });
+
+  // Sync immediately in case DOMContentLoaded already fired
+  syncHeaderMetricsNow();
+  updateFLAccountSettingsUI();
+</script>
 </body>
+</html>

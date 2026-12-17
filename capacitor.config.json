@@ -2,6 +2,10 @@
   "appId": "com.mayank.focuslab",
   "appName": "FocusLab",
   "webDir": "www",
+  "server": {
+    "url": "https://mayankkr-bit.github.io/FocusLab/www/",
+    "cleartext": false
+  },
   "android": {
     "allowMixedContent": false,
     "captureInput": true

@@ -12,7 +12,20 @@
           "package_name": "com.mayank.focuslab"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1008925709123-o8mrdb4q6udhu6dfrmghf9absq6decs3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mayank.focuslab",
+            "certificate_hash": "f081a33fd86450afe474f8855f6e188889ec23da"
+          }
+        },
+        {
+          "client_id": "1008925709123-opapq62krqmnpbm5so84b82raa5kd9kf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBtwOByfs7kP0SICOmG7FkM9xLCstah3ww"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1008925709123-opapq62krqmnpbm5so84b82raa5kd9kf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

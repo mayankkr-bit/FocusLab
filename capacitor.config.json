@@ -1,0 +1,9 @@
+{
+  "appId": "com.mayank.focuslab",
+  "appName": "FocusLab",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

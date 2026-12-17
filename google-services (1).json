@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1008925709123",
+    "project_id": "focuslab-28ac8",
+    "storage_bucket": "focuslab-28ac8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1008925709123:android:2bbc35b05c3838840f95f6",
+        "android_client_info": {
+          "package_name": "com.mayank.focuslab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtwOByfs7kP0SICOmG7FkM9xLCstah3ww"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

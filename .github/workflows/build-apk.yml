@@ -40,7 +40,18 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           ADMOB_ID="ca-app-pub-3940256099942544~3347511713"
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"${ADMOB_ID}\"/>\n    </application>|" "$MANIFEST"
-
+      - name: Use Permanent Debug Keystore
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -v -keystore ~/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          else
+            cp debug.keystore ~/.android/debug.keystore
+          fi
+          
       - name: Build Debug APK
         working-directory: android
         run: |

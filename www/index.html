@@ -14231,68 +14231,88 @@
     })();
 
   </script>
-  <!-- FocusLab Google Sign-In Overlay / Button -->
-<div id="fl-auth-box" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:9990; display:flex; align-items:center; gap:10px; background:#FFFFFF; padding:8px 14px; border-radius:16px; border:1px solid #E2E8F0; box-shadow:0 8px 24px rgba(15,23,42,0.12);">
-  <button id="fl-google-login-btn" onclick="signInWithGoogle()" style="display:flex; align-items:center; gap:8px; background:transparent; color:#0F172A; border:none; padding:4px 6px; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;">
-    <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-    Sign in with Google
-  </button>
+  <!-- ================================================== -->
+<!-- FocusLab Full-Screen Google Login Page             -->
+<!-- ================================================== -->
+<div id="fl-login-page" style="position:fixed; inset:0; z-index:9995; background:radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F8FAFC 100%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:64px 24px 44px; box-sizing:border-box; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+  <div></div>
 
-  <div id="fl-user-info" style="display:none; align-items:center; gap:8px;">
-    <img id="fl-user-pic" src="" style="width:28px; height:28px; border-radius:50%; object-fit:cover;"/>
-    <span id="fl-user-name" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; color:#0F172A;"></span>
-    <button onclick="signOutGoogle()" style="background:#FEF2F2; color:#DC2626; border:1px solid #FCA5A5; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">Logout</button>
+  <div style="width:100%; max-width:340px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+    <!-- Logo Card -->
+    <div style="width:88px; height:88px; border-radius:26px; background:#FFFFFF; border:1px solid #E2E8F0; box-shadow:0 12px 30px rgba(220,38,38,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
+      <svg width="52" height="52" viewBox="0 0 100 100">
+        <path d="M50 4 L53.2 12 L61 15.2 L53.2 18.4 L50 26.4 L46.8 18.4 L39 15.2 L46.8 12 Z" fill="#DC2626"/>
+        <path d="M38 30 H62 M41 30 V42 L20 84 A6 6 0 0 0 25.4 92 H74.6 A6 6 0 0 0 80 84 L59 42 V30" stroke="#0F172A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"/>
+        <path d="M29.5 64 C38 59, 44 65, 52 63 C60 61, 66 65, 70.5 64 L77 83.5 A3 3 0 0 1 74.2 88 H25.8 A3 3 0 0 1 23 83.5 Z" fill="#DC2626"/>
+        <circle cx="50" cy="74" r="9.5" stroke="#FFFFFF" stroke-width="2.6" fill="none"/>
+        <circle cx="50" cy="74" r="3.4" fill="#FFFFFF"/>
+      </svg>
+    </div>
+
+    <h1 style="font-size:30px; font-weight:800; color:#0F172A; margin:0; letter-spacing:-0.03em;">
+      Focus<span style="color:#DC2626;">Lab</span>
+    </h1>
+    <p style="font-size:13px; color:#64748B; margin:8px 0 32px; line-height:1.5; max-width:260px;">
+      Sign in to save your IQ scores, streaks, and brain training progress across devices.
+    </p>
+
+    <!-- Google Sign-In Button -->
+    <button onclick="signInWithGoogle()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:#FFFFFF; color:#0F172A; border:1.5px solid #CBD5E1; padding:14px 18px; border-radius:16px; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(15,23,42,0.06);">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+      Continue with Google
+    </button>
+
+    <!-- Skip / Guest Option -->
+    <button onclick="skipLogin()" style="margin-top:16px; background:none; border:none; color:#64748B; font-size:13px; font-weight:700; cursor:pointer; padding:8px 16px;">
+      Continue as Guest →
+    </button>
+  </div>
+
+  <div style="font-size:11px; color:#94A3B8; font-weight:600;">
+    Secure sign-in powered by Google Firebase
   </div>
 </div>
 
 <script>
-  function updateAuthUI(user) {
-    var loginBtn = document.getElementById('fl-google-login-btn');
-    var userInfo = document.getElementById('fl-user-info');
-    if (user) {
-      if (loginBtn) loginBtn.style.display = 'none';
-      if (userInfo) userInfo.style.display = 'flex';
-      document.getElementById('fl-user-name').innerText = user.displayName || user.email || 'Player';
-      if (user.photoUrl) document.getElementById('fl-user-pic').src = user.photoUrl;
-    } else {
-      if (loginBtn) loginBtn.style.display = 'flex';
-      if (userInfo) userInfo.style.display = 'none';
-    }
+  function hideLoginPage() {
+    var page = document.getElementById('fl-login-page');
+    if (page) page.style.display = 'none';
+  }
+
+  function skipLogin() {
+    localStorage.setItem('fl_skipped_login', '1');
+    hideLoginPage();
   }
 
   async function signInWithGoogle() {
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         const result = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
-        updateAuthUI(result.user);
+        if (result && result.user) {
+          localStorage.setItem('fl_logged_in', '1');
+          hideLoginPage();
+        }
       } else {
         alert('Google Sign-In works inside the installed FocusLab Android app.');
       }
     } catch (err) {
-      console.error('Google Sign-In failed:', err);
-      alert('Login cancelled or failed. Check SHA-1 fingerprint in Firebase.');
-    }
-  }
-
-  async function signOutGoogle() {
-    try {
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
-        await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
-      }
-      updateAuthUI(null);
-    } catch (err) {
-      console.error('Logout error:', err);
+      alert('Login error: ' + (err && err.message ? err.message : JSON.stringify(err)));
     }
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
+    if (localStorage.getItem('fl_skipped_login') === '1' || localStorage.getItem('fl_logged_in') === '1') {
+      hideLoginPage();
+      return;
+    }
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         const res = await window.Capacitor.Plugins.FirebaseAuthentication.getCurrentUser();
-        if (res && res.user) updateAuthUI(res.user);
+        if (res && res.user) hideLoginPage();
       }
     } catch (e) {}
   });
 </script>
+  
   
 </body>

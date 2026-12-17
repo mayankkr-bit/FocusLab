@@ -1262,36 +1262,131 @@
   </style>
 </head>
 <body>   
-  <!-- FocusLab Animated Opening Splash Screen -->
-  <div id="fl-splash" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#1E293B 0%,#0A0F1D 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.55s ease,transform 0.55s ease;">
-    <div style="width:82px;height:82px;border-radius:24px;background:linear-gradient(135deg,#DC2626 0%,#991B1B 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(220,38,38,0.45);animation:flSplashPop 0.7s cubic-bezier(0.22,1,0.36,1) both;">
-      <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
-        <path d="M16 4.5 A11.5 11.5 0 0 1 26.2 10.6M27.5 16 A11.5 11.5 0 0 1 21.4 26.2M16 27.5 A11.5 11.5 0 0 1 5.8 21.4M4.5 16 A11.5 11.5 0 0 1 10.6 5.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" style="transform-origin:center;animation:flSplashSpin 3s linear infinite;"/>
-        <path d="M16 9.2 L21.4 16 L16 22.8 L10.6 16 Z" fill="#FDE68A"/>
-        <circle cx="16" cy="16" r="2.5" fill="#DC2626"/>
-      </svg>
+    <!-- ================================================== -->
+  <!-- FocusLab White & Red Animated Splash Screen (3.2s) -->
+  <!-- ================================================== -->
+  <div id="fl-splash" style="position:fixed; inset:0; z-index:10000; background:radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F8FAFC 75%, #F1F5F9 100%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:64px 24px 52px; transition:opacity 0.65s cubic-bezier(0.25, 1, 0.5, 1), transform 0.65s cubic-bezier(0.25, 1, 0.5, 1); box-sizing:border-box;">
+    <div></div>
+
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+      <div style="position:relative; width:164px; height:164px; display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
+        <div class="fl-ripple" style="animation-delay:0s;"></div>
+        <div class="fl-ripple" style="animation-delay:0.9s;"></div>
+        <div class="fl-ripple" style="animation-delay:1.8s;"></div>
+
+        <div style="position:relative; width:128px; height:128px; animation:flFloat 3.6s ease-in-out infinite;">
+          <svg viewBox="0 0 100 100" style="width:100%; height:100%; filter:drop-shadow(0 12px 22px rgba(220, 38, 38, 0.16));">
+            <!-- Red Focus Spark & Waves -->
+            <path d="M50 4 L53.2 12 L61 15.2 L53.2 18.4 L50 26.4 L46.8 18.4 L39 15.2 L46.8 12 Z" fill="#DC2626" style="animation:flPulseSpark 1.6s ease-in-out infinite; transform-origin:50px 15.2px;"/>
+            <path d="M35 8 A12 12 0 0 0 35 22" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" fill="none" style="animation:flWavePulse 1.6s ease-in-out infinite;"/>
+            <path d="M65 8 A12 12 0 0 1 65 22" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" fill="none" style="animation:flWavePulse 1.6s ease-in-out infinite;"/>
+            <!-- Dark Navy Beaker Outline -->
+            <path d="M38 30 H62 M41 30 V42 L20 84 A6 6 0 0 0 25.4 92 H74.6 A6 6 0 0 0 80 84 L59 42 V30" stroke="#0F172A" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"/>
+            <!-- Red Liquid Fill -->
+            <path d="M29.5 64 C38 59, 44 65, 52 63 C60 61, 66 65, 70.5 64 L77 83.5 A3 3 0 0 1 74.2 88 H25.8 A3 3 0 0 1 23 83.5 Z" fill="#DC2626"/>
+            <!-- White Focus Target Inside Beaker -->
+            <circle cx="50" cy="74" r="9.5" stroke="#FFFFFF" stroke-width="2.6" fill="none" style="animation:flPulseRing 2s ease-in-out infinite; transform-origin:50px 74px;"/>
+            <circle cx="50" cy="74" r="3.4" fill="#FFFFFF"/>
+            <path d="M50 61.5 V65 M50 83 V86.5 M37.5 74 H41 M59 74 H62.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:36px; font-weight:800; color:#0F172A; margin:0; letter-spacing:-0.03em;">
+        Focus<span style="color:#DC2626;">Lab</span>
+      </h1>
+      <p style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:12px; font-weight:700; color:#475569; margin:6px 0 0; letter-spacing:0.16em; text-transform:uppercase;">
+        Brain Trainer
+      </p>
+      <p style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:10px; font-weight:600; color:#94A3B8; margin:5px 0 0; letter-spacing:0.08em; text-transform:uppercase;">
+        Cognitive Training Laboratory
+      </p>
     </div>
-    <div style="text-align:center;animation:flSplashText 0.65s ease 0.2s both;">
-      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.03em;color:#F8FAFC;">Focus<span style="color:#EF4444;">Lab</span></div>
-      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94A3B8;margin-top:3px;">Focus &amp; Brain Trainer</div>
+
+    <div style="width:100%; max-width:240px; display:flex; flex-direction:column; align-items:center; gap:9px;">
+      <div style="width:100%; height:6px; background:#E2E8F0; border-radius:99px; overflow:hidden;">
+        <div id="fl-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #DC2626, #EF4444); border-radius:99px; transition:width 0.1s linear;"></div>
+      </div>
+      <div id="fl-status-text" style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:11px; font-weight:600; color:#64748B;">
+        Initializing cognitive modules... 0%
+      </div>
+      <div style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:10px; font-weight:700; color:#94A3B8; margin-top:4px;">
+        Lab v3.5
+      </div>
     </div>
   </div>
+
+  <!-- ================================================== -->
+  <!-- FocusLab White & Red Offline Connection Screen     -->
+  <!-- ================================================== -->
+  <div id="fl-offline-screen" style="position:fixed; inset:0; z-index:9999; background:#F8FAFC; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; box-sizing:border-box;">
+    <div style="width:104px; height:104px; background:#FEF2F2; border:2px dashed #FCA5A5; border-radius:28px; display:flex; align-items:center; justify-content:center; margin-bottom:22px; position:relative;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a5.5 5.5 0 0 1 6.95 0M12 20h.01"/>
+      </svg>
+      <div style="position:absolute; bottom:-6px; right:-6px; background:#DC2626; color:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; font-size:9px; font-weight:800; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.05em; border:2px solid #F8FAFC;">OFFLINE</div>
+    </div>
+    <h2 style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:22px; font-weight:800; color:#0F172A; margin:0 0 8px;">No Internet Connection</h2>
+    <p style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:13px; color:#64748B; max-width:260px; margin:0 0 24px; line-height:1.5;">
+      FocusLab needs an active connection to sync your progress and load modules.
+    </p>
+    <button onclick="window.location.reload();" style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:14px; font-weight:700; color:#FFFFFF; background:linear-gradient(135deg, #DC2626, #B91C1C); border:none; padding:13px 32px; border-radius:14px; box-shadow:0 8px 20px rgba(220, 38, 38, 0.28); cursor:pointer; display:flex; align-items:center; gap:8px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      Retry Connection
+    </button>
+  </div>
+
   <style>
-    @keyframes flSplashPop { 0% { opacity:0; transform:scale(0.6) translateY(12px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
-    @keyframes flSplashText { 0% { opacity:0; transform:translateY(8px); } 100% { opacity:1; transform:translateY(0); } }
-    @keyframes flSplashSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    @keyframes flFloat { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+    @keyframes flPulseSpark { 0%, 100% { transform:scale(0.95); opacity:0.9; } 50% { transform:scale(1.12); opacity:1; } }
+    @keyframes flWavePulse { 0%, 100% { opacity:0.4; } 50% { opacity:1; } }
+    @keyframes flPulseRing { 0%, 100% { transform:scale(0.94); } 50% { transform:scale(1.06); } }
+    .fl-ripple { position:absolute; border:1.5px solid rgba(220, 38, 38, 0.18); border-radius:50%; width:100%; height:100%; animation:flRippleAnim 2.7s linear infinite; }
+    @keyframes flRippleAnim { 0% { transform:scale(0.72); opacity:0.75; } 100% { transform:scale(1.48); opacity:0; } }
   </style>
+
   <script>
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        var sp = document.getElementById('fl-splash');
-        if (!sp) return;
-        sp.style.opacity = '0';
-        sp.style.transform = 'scale(1.04)';
-        setTimeout(function () { sp.remove(); }, 580);
-      }, 1450);
-    });
+    (function () {
+      var progress = 0;
+      var bar = document.getElementById('fl-progress-bar');
+      var status = document.getElementById('fl-status-text');
+      var splash = document.getElementById('fl-splash');
+      var msgs = [
+        'Initializing cognitive modules...',
+        'Calibrating focus sensors...',
+        'Preparing brain trainer drills...',
+        'Loading audio frequencies...',
+        'Syncing lab metrics...',
+        'FocusLab Ready!'
+      ];
+
+      var iv = setInterval(function () {
+        if (progress < 100) {
+          progress += 1;
+          if (bar) bar.style.width = progress + '%';
+          var i = Math.min(msgs.length - 1, Math.floor((progress / 100) * msgs.length));
+          if (status) status.innerText = progress < 100 ? msgs[i] + ' ' + progress + '%' : msgs[msgs.length - 1];
+        } else {
+          clearInterval(iv);
+          setTimeout(function () {
+            if (!splash) return;
+            splash.style.opacity = '0';
+            splash.style.transform = 'scale(1.04)';
+            setTimeout(function () { splash.remove(); }, 680);
+          }, 350);
+        }
+      }, 32);
+
+      function checkConnection() {
+        var el = document.getElementById('fl-offline-screen');
+        if (el) el.style.display = navigator.onLine ? 'none' : 'flex';
+      }
+      window.addEventListener('online', checkConnection);
+      window.addEventListener('offline', checkConnection);
+      checkConnection();
+    })();
   </script>
+
   
 
   <!-- =======================================================================

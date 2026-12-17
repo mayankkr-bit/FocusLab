@@ -25,6 +25,7 @@ jobs:
         run: |
           npm install
           npx cap add android
+          npx @capacitor/assets generate --android
           npx cap sync android
 
       - name: Inject AdMob App ID into AndroidManifest.xml

@@ -14313,6 +14313,125 @@
     } catch (e) {}
   });
 </script>
+  <!-- ================================================== -->
+<!-- FocusLab Account Settings, Sign Out & Privacy      -->
+<!-- ================================================== -->
+
+<!-- Floating Settings Gear Button -->
+<button id="fl-settings-fab" onclick="openFLSettings()" title="Settings" style="position:fixed; top:16px; right:16px; z-index:9980; width:40px; height:40px; border-radius:12px; background:#FFFFFF; border:1px solid #E2E8F0; box-shadow:0 4px 12px rgba(15,23,42,0.08); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+
+<!-- Settings Modal -->
+<div id="fl-settings-modal" style="display:none; position:fixed; inset:0; z-index:9996; background:rgba(15,23,42,0.45); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+  <div style="width:100%; max-width:360px; background:#FFFFFF; border-radius:24px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,0.2); box-sizing:border-box;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+      <h2 style="margin:0; font-size:20px; font-weight:800; color:#0F172A;">Account &amp; Privacy</h2>
+      <button onclick="closeFLSettings()" style="background:#F1F5F9; border:none; width:32px; height:32px; border-radius:10px; font-size:18px; font-weight:700; color:#475569; cursor:pointer;">×</button>
+    </div>
+
+    <!-- Privacy Policy Button -->
+    <button onclick="openFLPrivacy()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:12px; font-size:14px; font-weight:700; color:#0F172A; cursor:pointer;">
+      <span>Privacy Policy</span>
+      <span style="color:#64748B;">→</span>
+    </button>
+
+    <!-- Sign Out Button -->
+    <button onclick="signOutFLAccount()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:12px; font-size:14px; font-weight:700; color:#0F172A; cursor:pointer;">
+      <span>Sign Out</span>
+      <span style="color:#64748B;">↪</span>
+    </button>
+
+    <!-- Delete Account Button -->
+    <button onclick="deleteFLAccount()" style="width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; background:#FEF2F2; border:1px solid #FECACA; border-radius:14px; padding:14px 16px; font-size:14px; font-weight:700; color:#DC2626; cursor:pointer;">
+      <span>Delete Account &amp; Data</span>
+      <span>🗑</span>
+    </button>
+
+    <p style="font-size:11px; color:#94A3B8; margin:14px 0 0; line-height:1.45;">
+      Sign out keeps your account safe. Deleting your account permanently removes your FocusLab sign-in and clears all locally stored progress on this device.
+    </p>
+  </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div id="fl-privacy-modal" style="display:none; position:fixed; inset:0; z-index:9997; background:rgba(15,23,42,0.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px; font-family:'Plus Jakarta Sans', system-ui, sans-serif;">
+  <div style="width:100%; max-width:380px; max-height:80vh; background:#FFFFFF; border-radius:24px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,0.22); box-sizing:border-box; display:flex; flex-direction:column;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:18px; font-weight:800; color:#0F172A;">Privacy Policy</h2>
+      <button onclick="closeFLPrivacy()" style="background:#F1F5F9; border:none; width:32px; height:32px; border-radius:10px; font-size:18px; font-weight:700; color:#475569; cursor:pointer;">×</button>
+    </div>
+    <div style="overflow-y:auto; font-size:13px; color:#334155; line-height:1.6; padding-right:4px;">
+      <p style="margin-top:0;"><strong>Effective Date:</strong> December 2026</p>
+      <p><strong>FocusLab</strong> respects your privacy. This policy explains what information we collect and how it is used.</p>
+      <p><strong>1. Information We Collect</strong><br/>When you sign in with Google via Firebase Authentication, we access your basic account info (name, email address, and profile photo). Your brain training scores, age, gender, and settings are stored locally on your device.</p>
+      <p><strong>2. Third-Party Services</strong><br/>FocusLab uses Google Firebase (Authentication) and Google AdMob (advertising). These services may collect device identifiers in accordance with Google's Privacy Policy.</p>
+      <p><strong>3. Data Retention &amp; Deletion</strong><br/>You can delete your account and clear all locally saved app data at any time inside the app via <em>Settings → Delete Account &amp; Data</em>. You may also request deletion by emailing <strong>mayankkrdhn@gmail.com</strong>.</p>
+      <p><strong>4. Contact</strong><br/>Questions about this Privacy Policy can be sent to <strong>mayankkrdhn@gmail.com</strong>.</p>
+    </div>
+    <button onclick="closeFLPrivacy()" style="margin-top:14px; width:100%; background:#0F172A; color:#FFFFFF; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:700; cursor:pointer;">Close</button>
+  </div>
+</div>
+
+<script>
+  function openFLSettings() {
+    var m = document.getElementById('fl-settings-modal');
+    if (m) m.style.display = 'flex';
+  }
+  function closeFLSettings() {
+    var m = document.getElementById('fl-settings-modal');
+    if (m) m.style.display = 'none';
+  }
+  function openFLPrivacy() {
+    var p = document.getElementById('fl-privacy-modal');
+    if (p) p.style.display = 'flex';
+  }
+  function closeFLPrivacy() {
+    var p = document.getElementById('fl-privacy-modal');
+    if (p) p.style.display = 'none';
+  }
+
+  async function signOutFLAccount() {
+    var confirmed = confirm('Sign out of your FocusLab account?');
+    if (!confirmed) return;
+
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+        await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+      }
+      localStorage.removeItem('fl_logged_in');
+      localStorage.removeItem('fl_skipped_login');
+      closeFLSettings();
+      var loginPage = document.getElementById('fl-login-page');
+      if (loginPage) loginPage.style.display = 'flex';
+    } catch (err) {
+      alert('Could not sign out: ' + ((err && err.message) ? err.message : 'Please try again.'));
+    }
+  }
+
+  async function deleteFLAccount() {
+    var confirmed = confirm('Are you sure you want to permanently delete your FocusLab account and clear all saved data?');
+    if (!confirmed) return;
+
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
+        await window.Capacitor.Plugins.FirebaseAuthentication.deleteUser();
+      }
+      localStorage.clear();
+      alert('Your account and local data have been deleted.');
+      closeFLSettings();
+      var loginPage = document.getElementById('fl-login-page');
+      if (loginPage) loginPage.style.display = 'flex';
+    } catch (err) {
+      var msg = (err && err.message) ? err.message : '';
+      if (msg.toLowerCase().includes('recent')) {
+        alert('For security, please sign out, sign in again, and then tap Delete Account.');
+      } else {
+        alert('Could not delete account: ' + (msg || 'Please sign in again and retry.'));
+      }
+    }
+  }
+  </script>
   
   
 </body>

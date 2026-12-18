@@ -1308,6 +1308,31 @@
       from { opacity: 0; transform: translate3d(0, 12px, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
+
+    /* v8 · Balanced Page-Change Blur + Safe Ad Banner Scroll Clearance */
+    body.fl-banner-active #main-shell {
+      padding-bottom: 168px !important;
+    }
+    .view-enter {
+      animation: v8BalancedBlur 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+      will-change: transform, opacity, filter;
+    }
+    @keyframes v8BalancedBlur {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+        filter: blur(3.5px);
+      }
+      60% {
+        opacity: 0.96;
+        filter: blur(0.8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0px);
+      }
+    }
 </style>
 </head>
 <body>   
@@ -1377,12 +1402,13 @@
     </div>
     <h2 style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:22px; font-weight:800; color:#0F172A; margin:0 0 8px;">No Internet Connection</h2>
     <p style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:13px; color:#64748B; max-width:260px; margin:0 0 24px; line-height:1.5;">
-      FocusLab needs an active connection to sync your progress and load modules.
+      Cloud sync, the global leaderboard and ads need a connection. You can keep training offline; your progress is saved on this device and syncs when you reconnect.
     </p>
     <button onclick="window.location.reload();" style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:14px; font-weight:700; color:#FFFFFF; background:linear-gradient(135deg, #DC2626, #B91C1C); border:none; padding:13px 32px; border-radius:14px; box-shadow:0 8px 20px rgba(220, 38, 38, 0.28); cursor:pointer; display:flex; align-items:center; gap:8px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
       Retry Connection
     </button>
+    <button type="button" onclick="window.__flOfflineDismissed=true;document.getElementById('fl-offline-screen').style.display='none';" style="font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:13px; font-weight:700; color:#475569; background:transparent; border:none; padding:14px 20px; margin-top:6px; cursor:pointer;">Continue offline</button>
   </div>
 
   <style>
@@ -1434,7 +1460,8 @@
 
       function checkConnection() {
         var el = document.getElementById('fl-offline-screen');
-        if (el) el.style.display = navigator.onLine ? 'none' : 'flex';
+        if (navigator.onLine) window.__flOfflineDismissed = false;
+        if (el) el.style.display = (navigator.onLine || window.__flOfflineDismissed) ? 'none' : 'flex';
       }
       window.addEventListener('online', checkConnection);
       window.addEventListener('offline', checkConnection);
@@ -2508,6 +2535,11 @@
             el.setAttribute('aria-hidden', 'true');
           }
         });
+        var arena = document.getElementById('view-arena');
+        var inArena = (arena && !arena.classList.contains('hidden-layer')) || (window.FocusLabAds && window.FocusLabAds.inArena);
+        if (!inArena && window.AndroidAdMob && typeof window.AndroidAdMob.showBanner === 'function') {
+          try { window.AndroidAdMob.showBanner(); } catch (e) {}
+        }
       },
 
       openModal(id) {
@@ -2516,6 +2548,9 @@
         if (el) {
           el.classList.remove('hidden-layer');
           el.setAttribute('aria-hidden', 'false');
+        }
+        if (window.AndroidAdMob && typeof window.AndroidAdMob.hideBanner === 'function') {
+          try { window.AndroidAdMob.hideBanner(); } catch (e) {}
         }
       },
 
@@ -3076,6 +3111,10 @@
     };
 
     let state = loadState();
+    // Cloud sync bridge. `state` gets re-assigned on account switch / sign-out, so expose a live accessor
+    // (window.state always returns the CURRENT state object, and assigning to it works too).
+    Object.defineProperty(window, 'state', { configurable: true, get: function () { return state; }, set: function (v) { state = v; } });
+    window.STORAGE_KEY = STORAGE_KEY;
     if (!state.stagePassed) {
       // Migrate old saves: treat stages that met the points gate as passed
       state.stagePassed = {};
@@ -14424,10 +14463,12 @@
     <div class="text-sub" style="overflow-y:auto; font-size:13px; line-height:1.6; padding-right:4px;">
       <p style="margin-top:0;"><strong style="color:var(--text-main);">Effective Date:</strong> December 2026</p>
       <p><strong style="color:var(--text-main);">FocusLab</strong> respects your privacy. This policy explains what information we collect and how it is used.</p>
-      <p><strong style="color:var(--text-main);">1. Information We Collect</strong><br/>When you sign in with Google via Firebase Authentication, we access your basic account info (name, email address, and profile photo). Your brain training scores, age, gender, and settings are stored locally on your device.</p>
-      <p><strong style="color:var(--text-main);">2. Third-Party Services</strong><br/>FocusLab uses Google Firebase (Authentication) and Google AdMob (advertising). These services may collect device identifiers in accordance with Google's Privacy Policy.</p>
-      <p><strong style="color:var(--text-main);">3. Data Retention &amp; Deletion</strong><br/>You can delete your account and clear all locally saved app data at any time inside the app via <em>Settings → Delete Account &amp; Data</em>. You may also request deletion by emailing <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
-      <p><strong style="color:var(--text-main);">4. Contact</strong><br/>Questions about this Privacy Policy can be sent to <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
+      <p><strong style="color:var(--text-main);">1. Information We Collect</strong><br/>When you sign in with Google via Firebase Authentication, we receive your basic account info (name, email address and profile photo). Your training progress (scores, levels, coins, streaks, badges, settings, age and gender if you enter them) is stored on your device and, while you are signed in, backed up to Google Cloud Firestore so it can sync across your devices.</p>
+      <p><strong style="color:var(--text-main);">2. Global Leaderboard</strong><br/>If you choose a username, it is shown publicly on the leaderboard together with your points, streak, brain age and daily scores. Do not use your real name or email as a username. Your email and profile photo are never shown on the leaderboard.</p>
+      <p><strong style="color:var(--text-main);">3. Third-Party Services</strong><br/>FocusLab uses Google Firebase (Authentication and Cloud Firestore) and Google AdMob (advertising). AdMob may collect device identifiers and show personalised or non-personalised ads in accordance with Google's Privacy Policy. We do not sell your personal data.</p>
+      <p><strong style="color:var(--text-main);">4. Data Retention &amp; Deletion</strong><br/>You can delete your account, your cloud data (including your leaderboard entry and username) and all locally saved app data at any time inside the app via <em>Settings → Delete Account &amp; Data</em>. You may also request deletion by emailing <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
+      <p><strong style="color:var(--text-main);">5. Children</strong><br/>FocusLab is not directed at children under 13, and we do not knowingly collect their personal information.</p>
+      <p><strong style="color:var(--text-main);">6. Contact</strong><br/>Questions about this Privacy Policy can be sent to <strong style="color:var(--text-main);">mayankkrdhn@gmail.com</strong>.</p>
     </div>
     <button type="button" onclick="closeFLPrivacy()" class="primary-cta" style="margin-top:14px; width:100%; border-radius:13px; padding:12px; font-size:13.5px;">Close</button>
   </div>
@@ -14814,6 +14855,7 @@
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         var result = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+        try { if (window.FocusLabCloud && window.FocusLabCloud.bridgeSignIn) window.FocusLabCloud.bridgeSignIn(result); } catch (e) {}
         if (result && result.user) {
           try {
             if (result.user.email) _flSwitchAccountData(result.user.email);
@@ -14918,6 +14960,7 @@
     if (!confirmed) return;
 
     try {
+      try { if (window.FocusLabCloud && window.FocusLabCloud.beforeSignOut) await window.FocusLabCloud.beforeSignOut(); } catch (e) {}
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
       }
@@ -14972,7 +15015,13 @@
       show('Please enter a gift code.', false);
       return;
     }
+    // Slow down guessing from the UI: 5 wrong tries -> 60 s pause (client-side only; see note below)
+    var _now = Date.now(), _lock = 0;
+    try { _lock = Number(localStorage.getItem('fl_gift_lock') || 0); } catch (e) {}
+    if (_lock > _now) { show('Too many attempts. Try again in ' + Math.ceil((_lock - _now) / 1000) + 's.', false); return; }
     var digest = _flHashGift(val);
+    // NOTE: this check runs on the device, so treat gift codes and coins as casual rewards, not secure value.
+    // Use long random codes (12+ chars). For anything valuable, validate in a Cloud Function instead.
     var VAULT = {
       "3434911681863249": { type: "coins", amount: 1200 },
       "bccfea93cf6868b5": { type: "unlock_all" }
@@ -14980,11 +15029,21 @@
     var entry = VAULT[digest];
     if (!entry) {
       if (typeof sound !== 'undefined' && sound.softMiss) sound.softMiss();
+      try {
+        var _f = Number(localStorage.getItem('fl_gift_fails') || 0) + 1;
+        if (_f >= 5) { localStorage.setItem('fl_gift_lock', String(Date.now() + 60000)); _f = 0; }
+        localStorage.setItem('fl_gift_fails', String(_f));
+      } catch (e) {}
       show('Invalid gift code.', false);
       return;
     }
+    try { localStorage.setItem('fl_gift_fails', '0'); } catch (e) {}
     var used = {};
-    try { used = JSON.parse(localStorage.getItem('fl_redeemed_gifts') || '{}'); } catch (e) {}
+    try { used = JSON.parse(localStorage.getItem('fl_redeemed_gifts') || '{}') || {}; } catch (e) {}
+    // Redemptions also live in the saved state, which syncs to the cloud: clearing app data or switching phones no longer resets them.
+    if (typeof state !== 'undefined' && state.giftsUsed && typeof state.giftsUsed === 'object') {
+      for (var _k in state.giftsUsed) { if (!used[_k]) used[_k] = state.giftsUsed[_k]; }
+    }
     if (used[digest]) {
       if (typeof sound !== 'undefined' && sound.softMiss) sound.softMiss();
       show('This gift code has already been redeemed.', false);
@@ -14992,6 +15051,7 @@
     }
     used[digest] = Date.now();
     try { localStorage.setItem('fl_redeemed_gifts', JSON.stringify(used)); } catch (e) {}
+    if (typeof state !== 'undefined') { state.giftsUsed = Object.assign({}, state.giftsUsed || {}, used); }
 
     if (typeof state !== 'undefined') {
       if (entry.type === 'coins') {
@@ -15037,6 +15097,7 @@
     if (!confirmed) return;
 
     try {
+      try { if (window.FocusLabCloud && window.FocusLabCloud.beforeDeleteAccount) await window.FocusLabCloud.beforeDeleteAccount(); } catch (e) {}
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         await window.Capacitor.Plugins.FirebaseAuthentication.deleteUser();
       }
@@ -15096,9 +15157,30 @@
     var REWARDED_ID = 'ca-app-pub-5819250339610214/5001364329';
     var TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917'; // Google's official test unit
 
-    // Set to false when ready for live production ads (keep true while testing on your own phone)
-    var USE_TEST_ADS = (function () { try { return localStorage.getItem('fl_test_ads') === '1'; } catch (e) { return false; } })();
-    // To test safely on your own phone: run localStorage.setItem('fl_test_ads','1') once, then reload.
+    // ---- TEST ADS: never tap your own LIVE ads (can get the AdMob account banned) ----
+    // Test ads are used when ANY of these is true:
+    //   1. this is not the native app (browser / preview: there are no real ads there anyway)
+    //   2. localStorage fl_test_ads = '1'  (run localStorage.setItem('fl_test_ads','1') on the device, then restart the app)
+    //   3. you are signed in with an email listed in FL_DEV_EMAILS below  <-- fill this in, then you are protected automatically
+    // localStorage fl_test_ads = '0' forces live ads. Also add your phone under AdMob > Settings > Test devices.
+    var FL_DEV_EMAILS = [/* 'you@gmail.com' */];
+    function isNativeApp() { try { return !!(window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : window.Capacitor.getPlatform && window.Capacitor.getPlatform() !== 'web')); } catch (e) { return false; } }
+    function isTestMode() {
+      try {
+        var f = localStorage.getItem('fl_test_ads');
+        if (f === '1') return true;
+        if (f === '0') return false;
+        var em = (localStorage.getItem('fl_user_email') || '').toLowerCase();
+        if (em && FL_DEV_EMAILS.some(function (d) { return String(d).toLowerCase() === em; })) return true;
+      } catch (e) {}
+      return !isNativeApp();
+    }
+    function testBadge() {
+      if (!isTestMode() || !isNativeApp() || document.getElementById('fl-test-ads-badge')) return;
+      var b = document.createElement('div'); b.id = 'fl-test-ads-badge'; b.textContent = 'TEST ADS';
+      b.style.cssText = 'position:fixed;left:8px;top:8px;z-index:20001;background:#F59E0B;color:#111;font:800 9px/1 system-ui,sans-serif;letter-spacing:.08em;padding:4px 6px;border-radius:6px;pointer-events:none;opacity:.9';
+      document.body.appendChild(b);
+    }
 
     var admobReady = false;
     var bannerShown = false;
@@ -15110,7 +15192,13 @@
 
     function isInGame() {
       var arena = document.getElementById('view-arena');
-      return (arena && !arena.classList.contains('hidden-layer')) || (window.FocusLabAds && window.FocusLabAds.inArena);
+      if ((arena && !arena.classList.contains('hidden-layer')) || (window.FocusLabAds && window.FocusLabAds.inArena)) return true;
+      var modalIds = ['briefing-modal', 'unlock-modal', 'result-modal', 'coach-modal', 'rest-modal', 'report-modal', 'glossary-modal', 'lang-modal'];
+      for (var i = 0; i < modalIds.length; i++) {
+        var m = document.getElementById(modalIds[i]);
+        if (m && !m.classList.contains('hidden-layer')) return true;
+      }
+      return false;
     }
 
     async function initAdMob() {
@@ -15118,9 +15206,10 @@
       if (!AdMob || admobReady) return;
       try {
         await AdMob.initialize({
-          initializeForTesting: USE_TEST_ADS
+          initializeForTesting: isTestMode()
         });
         admobReady = true;
+        testBadge();
         try {
           AdMob.addListener('bannerAdFailedToLoad', function (e) { console.warn('[Ads] banner failed', e); });
           AdMob.addListener('onAdFailedToLoad', function (e) { console.warn('[Ads] interstitial failed', e); });
@@ -15138,7 +15227,7 @@
       try {
         await AdMob.prepareInterstitial({
           adId: INTERSTITIAL_ID,
-          isTesting: USE_TEST_ADS
+          isTesting: isTestMode()
         });
         interstitialLoaded = true;
       } catch (e) {
@@ -15151,11 +15240,12 @@
     async function showRewarded() {
       var AdMob = getAdMob();
       if (!AdMob) {
-        if (USE_TEST_ADS) { await new Promise(function (r) { setTimeout(r, 1500); }); return true; } // browser simulation for testing
+        var _sim = false; try { _sim = localStorage.getItem('fl_test_ads') === '1'; } catch (e) {}
+        if (_sim) { await new Promise(function (r) { setTimeout(r, 1500); }); return true; } // browser simulation, only when fl_test_ads=1
         return false;
       }
       if (!admobReady) { try { await initAdMob(); } catch (e) {} }
-      var adId = USE_TEST_ADS ? TEST_REWARDED_ID : REWARDED_ID;
+      var adId = isTestMode() ? TEST_REWARDED_ID : REWARDED_ID;
       if (!adId) { console.warn('[Ads] REWARDED_ID is empty: create a Rewarded ad unit in AdMob and paste its ID'); return false; }
       return new Promise(function (resolve) {
         var granted = false, finished = false, handles = [];
@@ -15171,7 +15261,7 @@
         listen('onRewardedVideoAdFailedToShow', function (e) { console.warn('[Ads] rewarded failed to show', e); done(); });
         (async function () {
           try {
-            await AdMob.prepareRewardVideoAd({ adId: adId, isTesting: USE_TEST_ADS });
+            await AdMob.prepareRewardVideoAd({ adId: adId, isTesting: isTestMode() });
             var item = await AdMob.showRewardVideoAd();
             if (item && (item.amount || item.type)) granted = true;
             setTimeout(done, 4000); // safety net if the dismissed event never arrives
@@ -15192,7 +15282,7 @@
             adSize: 'BANNER',
             position: 'BOTTOM_CENTER',
             margin: 68,
-            isTesting: USE_TEST_ADS
+            isTesting: isTestMode()
           });
           bannerShown = true;
           document.body.classList.add('fl-banner-active');
@@ -15902,11 +15992,11 @@
   const _gf = getGameFrontierStage;
   getGameFrontierStage = function (game) {
     const m = MASTER[game.id];
-    if (m) { const z = state.fx2 = state.fx2 || { mu: {} }; if (!z.mu[game.id]) { if ((state.maxStageUnlocked && state.maxStageUnlocked[game.id] >= 1) || m.cond()) { z.mu[game.id] = 1; state.maxStageUnlocked[game.id] = Math.max(1, state.maxStageUnlocked[game.id] || 0); setTimeout(() => { toast('🔓 Master drill unlocked: ' + game.title); saveState(); }, 60); } else { state.maxStageUnlocked[game.id] = 0; return 0; } } }
+    if (m) { const z = state.fx2 = state.fx2 || { mu: {} }; if (!z.mu[game.id]) { if (m.cond() || Object.keys(state.stageBestScore || {}).some(function (k) { return k.indexOf(game.id + '_') === 0; })) { z.mu[game.id] = 1; state.maxStageUnlocked[game.id] = Math.max(1, state.maxStageUnlocked[game.id] || 0); setTimeout(() => { toast('🔓 Master drill unlocked: ' + game.title); saveState(); }, 60); } else { state.maxStageUnlocked[game.id] = 0; return 0; } } }
     return _gf.apply(this, arguments);
   };
   const _ou = openUnlockModal;
-  openUnlockModal = function (game, stage, cost) { const m = MASTER[game.id]; if (m && stage === 1) { if (m.cost) return _ou.call(this, game, 1, m.cost); toast('🔒 ' + m.txt); return; } return _ou.apply(this, arguments); };
+  openUnlockModal = function (game, stage, cost) { const m = MASTER[game.id]; if (m && stage === 1) { if (m.cost) { const r = _ou.call(this, game, 1, m.cost); const d = document.getElementById('unlock-modal-desc'); if (d) d.textContent = 'Master drill. Unlock it now for ' + m.cost + ' Focus Coins, no other requirement.'; return r; } toast('🔒 ' + m.txt); return; } return _ou.apply(this, arguments); };
   const cb = document.getElementById('confirm-coin-unlock');
   if (cb) cb.addEventListener('click', () => { if (pendingUnlock && MASTER[pendingUnlock.game.id] && state.coins >= pendingUnlock.cost) { (state.fx2 = state.fx2 || { mu: {} }).mu[pendingUnlock.game.id] = 1; } }, true);
   const _rh = renderHub;
@@ -16056,6 +16146,321 @@ body:has(#view-arena:not(.hidden-layer)) .fx-orbit,body:has(#view-arena:not(.hid
   const _ss = saveState; let q = 0; saveState = function () { const r = _ss.apply(this, arguments); if (!q) { q = 1; requestAnimationFrame(() => { q = 0; refreshHdr(); }); } return r; };
   refreshHdr(); setTimeout(refreshHdr, 400);
 })();
+</script>
+<script type="module">
+/* FocusLab Cloud Sync (Firebase Auth + Cloud Firestore, JS SDK 13.5.1) */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithCredential, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA8m-YFN4kUW1Ax38qXUfIITLY2hCckbXQ",
+  authDomain: "focuslab-28ac8.firebaseapp.com",
+  projectId: "focuslab-28ac8",
+  storageBucket: "focuslab-28ac8.firebasestorage.app",
+  messagingSenderId: "1008925709123",
+  appId: "1:1008925709123:web:52802aaca1cfff370f95f6",
+  measurementId: "G-QP0VQM20R0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/*MERGE-START*/
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const progress = s => (Number(s && s.totalCompleted) || 0) * 1000 + ((s && s.sessionHistory) || []).length;
+const BEST = { maxStageUnlocked: 'max', stageBestScore: 'max', stageBestTimeSec: 'min', stagePassed: 'or' };
+function mergeMap(a, b, mode) {
+  const o = { ...a };
+  for (const k in b) {
+    const x = o[k], y = b[k];
+    if (x === undefined) o[k] = y;
+    else if (mode === 'max') o[k] = Math.max(Number(x) || 0, Number(y) || 0);
+    else if (mode === 'min') { const p = Number(x) || 0, q = Number(y) || 0; o[k] = p && q ? Math.min(p, q) : (p || q); }
+    else o[k] = !!(x || y);
+  }
+  return o;
+}
+function deepMerge(win, lose) {
+  if (!isObj(win) || !isObj(lose)) return win === undefined ? lose : win;
+  const o = { ...lose };
+  for (const k in win) o[k] = isObj(win[k]) && isObj(lose[k]) ? deepMerge(win[k], lose[k]) : win[k];
+  return o;
+}
+function unionBy(a, b, keyFn, cap) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return null;
+  const m = new Map(); [...b, ...a].forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, r); });
+  const out = [...m.values()].sort((p, q) => ((p && (p.ts || p.t)) || 0) - ((q && (q.ts || q.t)) || 0));
+  return cap ? out.slice(-cap) : out;
+}
+/* local + cloud -> merged. The side with more progress wins scalar conflicts (coins, streak, theme...).
+   Progress maps always keep the best of both so nothing earned on either device is lost. */
+function mergeStates(local, cloud) {
+  const cw = progress(cloud) >= progress(local), out = deepMerge(cw ? cloud : local, cw ? local : cloud);
+  for (const k in BEST) if (isObj(local[k]) || isObj(cloud[k])) out[k] = mergeMap(local[k] || {}, cloud[k] || {}, BEST[k]);
+  const h = unionBy(local.sessionHistory, cloud.sessionHistory, r => r && r.ts != null ? 't' + r.ts + (r.gameId || '') : JSON.stringify(r), 500);
+  if (h) out.sessionHistory = h;
+  if (isObj(local.flx) && isObj(cloud.flx) && isObj(out.flx)) { const r = unionBy(local.flx.runs, cloud.flx.runs, q => q && q.d, 0); if (r) out.flx.runs = r; }
+  return out;
+}
+function assignInPlace(t, s) { for (const k in s) { if (isObj(s[k]) && isObj(t[k])) assignInPlace(t[k], s[k]); else t[k] = s[k]; } }
+const hasNestedArray = v => Array.isArray(v) ? v.some(x => Array.isArray(x) || hasNestedArray(x)) : isObj(v) ? Object.values(v).some(hasNestedArray) : false;
+/*MERGE-END*/
+
+const ready = new Set();           // uids whose cloud copy has been pulled; no pushes before that (protects cloud from a fresh device's defaults)
+let timer = null, halt = 0, rdy = null;
+const uid = () => (auth.currentUser && auth.currentUser.uid) || null;
+const S = () => window.state;
+const origSave = window.saveState;
+/* ---- auto sync: live listener pulls changes made on your other devices ---- */
+let deviceId; try { deviceId = localStorage.getItem('fl_device_id') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem('fl_device_id', deviceId); } catch (e) { deviceId = String(Math.random()).slice(2); }
+let unsub = null, lastSync = 0, applyT = null;
+const stable = v => Array.isArray(v) ? '[' + v.map(stable).join() + ']' : isObj(v) ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join() + '}' : JSON.stringify(v);
+const inArena = () => !!document.querySelector('#view-arena:not(.hidden-layer)');
+function stopListen() { if (unsub) { unsub(); unsub = null; } }
+function startListen(u) {
+  stopListen();
+  unsub = onSnapshot(doc(db, 'users', u), snap => {
+    if (!snap.exists() || snap.metadata.hasPendingWrites || uid() !== u) return;
+    const d = snap.data(); if (d.writer === deviceId) return;          // our own write coming back
+    clearTimeout(applyT); applyT = setTimeout(() => applyRemote(u, d), 800);
+  }, e => console.warn('[FocusLabCloud] listener', e));
+}
+async function applyRemote(u, d) {
+  if (uid() !== u || !ready.has(u)) return;
+  if (inArena()) { applyT = setTimeout(() => applyRemote(u, d), 5000); return; }   // never change progress mid-drill
+  let cloud = null; try { cloud = d.fmt === 'json' && d.appStateJson ? JSON.parse(d.appStateJson) : d.appState; } catch (e) {}
+  if (!isObj(cloud)) return;
+  const s = S(), local = JSON.parse(JSON.stringify(s)), merged = mergeStates(local, cloud);
+  if (stable(merged) === stable(local)) return;
+  assignInPlace(s, merged); try { origSave && origSave.call(window); } catch (e) {} refreshUI();
+  try { window.flToast && window.flToast('☁️ Progress updated from another device'); } catch (e) {}
+  if (stable(merged) !== stable(cloud)) await syncToCloud(u);
+}
+
+function refreshUI() {
+  const s = S(), w = window;
+  try { if (typeof w.applyTheme === 'function' && s && s.theme) w.applyTheme(s.theme); } catch (e) {}
+  ['syncHeaderMetricsNow', 'renderHub', 'renderToday', 'renderSettings'].forEach(n => { try { if (typeof w[n] === 'function') w[n](); } catch (e) {} });
+}
+
+async function syncToCloud(u) {
+  u = u || uid();
+  if (!u || uid() !== u || !ready.has(u) || Date.now() < halt) return false;
+  const s = S(); if (!s) return false;
+  try {
+    let obj = JSON.parse(JSON.stringify(s));
+    if (JSON.stringify(obj).length > 900000 && Array.isArray(obj.sessionHistory)) obj.sessionHistory = obj.sessionHistory.slice(-150);   // stay under Firestore's 1 MiB doc limit
+    const payload = hasNestedArray(obj) ? { fmt: 'json', appStateJson: JSON.stringify(obj) } : { fmt: 'obj', appState: obj };   // Firestore rejects arrays-in-arrays
+    await setDoc(doc(db, 'users', u), { ...payload, writer: deviceId, updatedAt: serverTimestamp() }, { merge: true });
+    lastSync = Date.now(); window.dispatchEvent(new Event('fl-cloud-synced'));
+    return true;
+  } catch (e) { console.warn('[FocusLabCloud] sync failed', e); return false; }
+}
+
+function scheduleCloudSync() {
+  const u = uid(); if (!u || !ready.has(u)) return;
+  clearTimeout(timer); timer = setTimeout(() => syncToCloud(u), 1200);
+}
+
+async function loadFromCloud(u) {
+  u = u || uid(); if (!u) return false;
+  const snap = await getDoc(doc(db, 'users', u));
+  if (uid() !== u) return false;                          // account changed while loading
+  const d = snap.exists() ? snap.data() : null;
+  let cloud = null;
+  if (d) { try { cloud = d.fmt === 'json' && d.appStateJson ? JSON.parse(d.appStateJson) : d.appState; } catch (e) {} }
+  if (!isObj(cloud)) { ready.add(u); startListen(u); window.dispatchEvent(new Event('fl-cloud-ready')); await syncToCloud(u); return true; }   // no cloud doc yet: push local
+  const s = S();
+  assignInPlace(s, mergeStates(JSON.parse(JSON.stringify(s)), cloud));      // in place: keeps nested object references alive
+  try { origSave && origSave.call(window); } catch (e) {}                     // writes localStorage (STORAGE_KEY) + per-account snapshot
+  ready.add(u); startListen(u);
+  refreshUI(); window.dispatchEvent(new Event('fl-cloud-ready'));
+  await syncToCloud(u);                                                       // send any local-only progress back up
+  return true;
+}
+
+async function pull(u, tries) {
+  try { await loadFromCloud(u); }
+  catch (e) { console.warn('[FocusLabCloud] load failed', e); if ((tries || 0) < 6) setTimeout(() => { if (uid() === u && !ready.has(u)) pull(u, (tries || 0) + 1); }, 15000); }
+}
+
+onAuthStateChanged(auth, user => {
+  if (user) pull(user.uid);
+  else { ready.clear(); clearTimeout(timer); stopListen(); window.dispatchEvent(new Event('fl-cloud-out')); }          // guest: app keeps working locally, no cloud calls
+});
+
+/* every local save also schedules a cloud push (only while signed in) */
+if (typeof origSave === 'function') {
+  window.saveState = function () { const r = origSave.apply(this, arguments); try { scheduleCloudSync(); } catch (e) {} try { window.dispatchEvent(new Event('fl-local-save')); } catch (e) {} return r; };
+}
+/* push right away when the app goes to background */
+document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearTimeout(timer); timer = null; syncToCloud(); } });
+window.addEventListener('online', () => { const u = uid(); if (u && !ready.has(u)) pull(u); else scheduleCloudSync(); });
+
+/* ---- bridge: the app signs in with the native Capacitor plugin, but Firestore needs a JS-SDK user ---- */
+function bridgeSignIn(result) {
+  const c = result && result.credential;
+  if (!c || !c.idToken) { console.warn('[FocusLabCloud] native sign-in returned no idToken; cloud sync stays off'); return; }
+  setTimeout(() => signInWithCredential(auth, GoogleAuthProvider.credential(c.idToken, c.accessToken || undefined))
+    .catch(e => console.warn('[FocusLabCloud] JS sign-in failed', e)), 400);   // 400ms: let the app finish its own account switch first
+}
+async function beforeSignOut() {            // flush this user's data first, then drop the JS session BEFORE the app resets local state
+  const u = uid(); clearTimeout(timer); timer = null;
+  try { if (u && ready.has(u)) await syncToCloud(u); } catch (e) {}
+  stopListen();
+  try { await signOut(auth); } catch (e) {}
+}
+async function beforeDeleteAccount() {      // remove the cloud copy together with the account
+  const u = uid(); clearTimeout(timer); timer = null; halt = Date.now() + 20000; stopListen();
+  try { if (window.FocusLabSocial) await window.FocusLabSocial.beforeDelete(); } catch (e) {}
+  try { if (u) await deleteDoc(doc(db, 'users', u)); } catch (e) { console.warn('[FocusLabCloud] cloud delete failed', e); }
+}
+
+window.FocusLabCloud = { loadFromCloud, syncToCloud, scheduleCloudSync, bridgeSignIn, beforeSignOut, beforeDeleteAccount, get lastSync() { return lastSync; } };
+</script>
+<script type="module">
+/* FocusLab Global Leaderboard: unique usernames, live boards, comparison */
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, runTransaction, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const app = getApp(), auth = getAuth(app), db = getFirestore(app);
+const S = () => window.state, uid = () => (auth.currentUser && auth.currentUser.uid) || null, $ = id => document.getElementById(id);
+const ymd = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { try { window.flToast && window.flToast(m); } catch (e) {} };
+const OK = /^[a-z0-9_]{3,16}$/, RESERVED = ['admin', 'focuslab', 'support', 'moderator', 'official', 'staff', 'system'];
+const myName = () => (S() && S().cloudUsername) || null;
+const myRank = () => { try { return window.computeCognitiveRank(); } catch (e) { return null; } };
+
+/* ---------- unique usernames (doc id = lowercase name, claimed in a transaction) ---------- */
+async function claim(name) {
+  const u = uid(); if (!u) throw new Error('Sign in first');
+  const key = name.toLowerCase();
+  if (!OK.test(key)) throw new Error('Use 3-16 letters, numbers or _');
+  if (RESERVED.includes(key)) throw new Error('That name is reserved');
+  const old = String(S().cloudUsername || '').toLowerCase();
+  await runTransaction(db, async tx => {
+    const ref = doc(db, 'usernames', key), snap = await tx.get(ref);
+    if (snap.exists()) { if (snap.data().uid !== u) throw new Error('That username is taken'); return; }
+    let oref = null; if (old && old !== key) { oref = doc(db, 'usernames', old); const os = await tx.get(oref); if (!os.exists() || os.data().uid !== u) oref = null; }
+    if (oref) tx.delete(oref);
+    tx.set(ref, { uid: u, name, createdAt: serverTimestamp() });
+  });
+  S().cloudUsername = name; try { window.saveState(); } catch (e) {}
+  lastSig = ''; await pushLB(); postDaily(); return name;
+}
+async function restoreName() {            // new device whose state has no username yet but the account owns one
+  const u = uid(); if (!u || myName()) return;
+  try { const r = await getDocs(query(collection(db, 'usernames'), where('uid', '==', u), limit(1))); if (!r.empty) { S().cloudUsername = r.docs[0].data().name; window.saveState(); } } catch (e) {}
+}
+
+/* ---------- publish my stats + daily score ---------- */
+let lastSig = '', posting = false;
+async function pushLB(force) {
+  const u = uid(), n = myName(), s = S(), rk = myRank(); if (!u || !n || !rk) return;
+  const d = { uid: u, username: n, points: rk.masteryPts, streak: s.streak || 0, completed: rk.totalClears, rank: rk.name };
+  if (s.flx && s.flx.brain && s.flx.brain.age) d.brainAge = s.flx.brain.age;
+  const sig = JSON.stringify(d); if (!force && sig === lastSig) return;
+  try { await setDoc(doc(db, 'leaderboard', u), { ...d, updatedAt: serverTimestamp() }); lastSig = sig; } catch (e) { console.warn('[FocusLabSocial] leaderboard push failed', e); }
+}
+async function postDaily() {
+  const u = uid(), n = myName(), s = S(); if (!u || !n || !s || !s.flx || posting) return;
+  const t = ymd(), r = (s.flx.runs || []).find(q => q.d === t); if (!r || s.flx.cdSent === t) return;
+  posting = true;
+  try { await setDoc(doc(db, 'daily', t, 'scores', u), { uid: u, username: n, score: r.s, ts: serverTimestamp() }); s.flx.cdSent = t; window.saveState(); toast('🌍 Daily score posted as @' + n); }
+  catch (e) { if (e && e.code === 'permission-denied') { s.flx.cdSent = t; } else console.warn('[FocusLabSocial] daily post failed', e); }
+  posting = false;
+}
+let dt = null; window.addEventListener('fl-local-save', () => { clearTimeout(dt); dt = setTimeout(() => { if (uid() && myName()) { pushLB(); postDaily(); } }, 2500); });
+window.addEventListener('fl-cloud-ready', async () => { await restoreName(); if (myName()) { pushLB(true); postDaily(); } else if (!askedOnce) { askedOnce = true; setTimeout(askName, 1200); } });
+window.addEventListener('fl-cloud-out', () => { lastSig = ''; askedOnce = false; closeAll(); });
+let askedOnce = false;
+
+/* ---------- UI ---------- */
+function sheet(id, html) {
+  let o = $(id); if (!o) { o = document.createElement('div'); o.id = id; o.className = 'modal-overlay'; o.style.cssText = 'display:flex;align-items:center;justify-content:center;z-index:125'; o.innerHTML = '<div class="fx-sheet surface-card"></div>'; document.body.appendChild(o); }
+  o.firstChild.innerHTML = html; return o;
+}
+let unsubLB = null;
+function closeAll() { if (unsubLB) { unsubLB(); unsubLB = null; } ['fl-glb', 'fl-name', 'fl-cmp'].forEach(i => { const o = $(i); if (o) o.remove(); }); try { window.renderToday(); } catch (e) {} }
+const bt = (id, t, p) => `<button id="${id}" class="${p ? 'primary-cta' : 'tactile-btn'}" style="width:100%;padding:12px;font-size:13px;font-weight:800;margin-top:8px">${t}</button>`;
+
+function askName() {
+  if (!uid()) return;
+  const raw = (localStorage.getItem('fl_user_name') || 'player').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'player';
+  const o = sheet('fl-name', `<div class="accent-text fx-k">Global leaderboard</div><h2 style="font-size:20px;font-weight:800;margin:4px 0 6px">Choose your username</h2>
+    <p class="text-sub" style="font-size:12px;margin:0 0 10px;line-height:1.5">Every player has a unique username. 3-16 letters, numbers or _ (not case sensitive).</p>
+    <input id="fl-nm" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(myName() || raw + Math.floor(100 + Math.random() * 900))}" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border-soft);background:var(--bg-subtle);color:var(--text-main);font-size:15px;font-weight:700;box-sizing:border-box">
+    <div id="fl-nm-s" class="text-sub" style="font-size:11px;font-weight:700;min-height:16px;margin-top:6px"></div>${bt('fl-nm-ok', 'Save username', 1)}${bt('fl-nm-no', 'Later')}`);
+  const inp = $('fl-nm'), st = $('fl-nm-s'), ok = $('fl-nm-ok'); let tm = null, good = false;
+  const check = async () => { const v = inp.value.trim(), k = v.toLowerCase(); good = false; ok.disabled = true;
+    if (!OK.test(k)) { st.textContent = 'Use 3-16 letters, numbers or _'; return; } if (RESERVED.includes(k)) { st.textContent = 'That name is reserved'; return; }
+    st.textContent = 'Checking...';
+    try { const s = await getDoc(doc(db, 'usernames', k)); if (inp.value.trim().toLowerCase() !== k) return; if (s.exists() && s.data().uid !== uid()) st.textContent = '✗ Already taken'; else { st.textContent = '✓ Available'; good = true; ok.disabled = false; } } catch (e) { st.textContent = 'Could not check right now'; } };
+  inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(check, 350); }); check();
+  ok.onclick = async () => { if (!good) return; ok.disabled = true; st.textContent = 'Saving...'; try { const n = await claim(inp.value.trim()); toast('✅ You are @' + n); o.remove(); try { window.renderToday(); } catch (e) {} if ($('fl-glb')) openLB(); } catch (e) { st.textContent = '✗ ' + (e.message || 'Could not save'); ok.disabled = false; } };
+  $('fl-nm-no').onclick = () => o.remove();
+}
+
+function openLB(tab) {
+  if (!uid()) { const lp = $('fl-login-page'); if (lp) lp.style.display = 'flex'; return; }
+  if (!myName()) return askName();
+  tab = tab || 'daily'; if (unsubLB) { unsubLB(); unsubLB = null; }
+  const F = { daily: 'score', points: 'points', streak: 'streak' }[tab], rk = myRank() || {};
+  const mine = tab === 'daily' ? (((S().flx || {}).runs || []).find(q => q.d === ymd()) || {}).s : tab === 'points' ? rk.masteryPts : S().streak || 0;
+  const q = tab === 'daily' ? query(collection(db, 'daily', ymd(), 'scores'), orderBy('score', 'desc'), limit(50)) : query(collection(db, 'leaderboard'), orderBy(F, 'desc'), limit(50));
+  const o = sheet('fl-glb', `<div class="flex-between"><h2 style="font-size:19px;font-weight:800;margin:0">🌍 Global leaderboard</h2><button id="fl-x" class="pill-btn" style="padding:5px 11px;font-size:11px;font-weight:800">Close</button></div>
+    <div style="display:flex;gap:6px;margin:10px 0">${[['daily', 'Today'], ['points', 'Mastery'], ['streak', 'Streak']].map(([k, l]) => `<button class="fx-tab ${k === tab ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <div id="fl-rows" style="display:flex;flex-direction:column;gap:6px"><div class="text-sub fx-c" style="padding:14px">Loading...</div></div>
+    <p class="text-sub" style="font-size:10px;margin:8px 0 0">Live from the cloud. Tap a player to compare. You are @${esc(myName())}. <a id="fl-ch" style="cursor:pointer;text-decoration:underline">Change</a></p>`);
+  $('fl-x').onclick = closeAll; $('fl-ch').onclick = askName; o.querySelectorAll('.fx-tab').forEach(b => b.onclick = () => openLB(b.dataset.t));
+  const medal = ['🥇', '🥈', '🥉'];
+  unsubLB = onSnapshot(q, snap => {
+    const rows = snap.docs.map(d => d.data()), box = $('fl-rows'); if (!box) return;
+    box.innerHTML = rows.length ? rows.map((r, i) => { const v = r[F], me = r.uid === uid(), dlt = mine != null && !me ? v - mine : null;
+      return `<div class="fx-row ${me ? 'me' : ''}" data-u="${esc(r.uid)}" style="cursor:pointer"><span style="width:24px">${medal[i] || i + 1}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@${esc(r.username)}</span>${dlt != null ? `<span class="text-sub" style="font-size:10px">${dlt > 0 ? '+' : ''}${dlt}</span>` : ''}<span class="font-num">${v}</span></div>`; }).join('')
+      : '<div class="text-sub fx-c" style="padding:14px">No players yet. Be the first!</div>';
+    if (mine != null && !rows.some(r => r.uid === uid())) box.insertAdjacentHTML('beforeend', `<div class="fx-row me"><span style="width:24px">•</span><span style="flex:1">@${esc(myName())} (you)</span><span class="font-num">${mine}</span></div>`);
+    box.querySelectorAll('[data-u]').forEach(el => el.onclick = () => compare(el.dataset.u, rows.find(r => r.uid === el.dataset.u), tab));
+  }, e => { const box = $('fl-rows'); if (box) box.innerHTML = '<div class="text-sub fx-c" style="padding:14px">Could not load. Check your connection and Firestore rules.</div>'; console.warn(e); });
+}
+
+async function compare(ou, row, tab) {
+  if (ou === uid()) return;
+  let them = null; try { const s = await getDoc(doc(db, 'leaderboard', ou)); if (s.exists()) them = s.data(); } catch (e) {}
+  const rk = myRank() || {}, s = S(), me = { points: rk.masteryPts, streak: s.streak || 0, completed: rk.totalClears, brainAge: s.flx && s.flx.brain ? s.flx.brain.age : null, rank: rk.name };
+  const name = (them && them.username) || (row && row.username) || 'player';
+  const L = [['Mastery points', 'points', 1], ['Day streak', 'streak', 1], ['Drills cleared', 'completed', 1], ['Brain age', 'brainAge', -1], ['Rank', 'rank', 0]];
+  const cell = (a, b, dir) => { const w = dir && a != null && b != null && a !== b && (dir > 0 ? a > b : a < b); return `<span class="font-num" style="${w ? 'color:var(--accent);font-weight:800' : ''}">${a == null ? '-' : a}</span>`; };
+  const o = sheet('fl-cmp', `<div class="flex-between"><h2 style="font-size:18px;font-weight:800;margin:0">You vs @${esc(name)}</h2><button id="fl-cx" class="pill-btn" style="padding:5px 11px;font-size:11px;font-weight:800">Close</button></div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">${them ? L.map(([l, k, d]) => `<div class="fx-row"><span style="flex:1">${l}</span>${cell(me[k], them[k], d)}<span class="text-sub" style="margin:0 6px">vs</span>${cell(them[k], me[k], d)}</div>`).join('') : '<div class="text-sub fx-c" style="padding:14px">This player has no overall stats yet.</div>'}</div>`);
+  $('fl-cx').onclick = () => o.remove();
+}
+
+async function beforeDelete() {
+  const u = uid(), s = S(); if (!u) return;
+  const k = String((s && s.cloudUsername) || '').toLowerCase();
+  const dates = new Set(((s && s.flx && s.flx.runs) || []).map(r => r.d)); if (s && s.flx && s.flx.cdSent) dates.add(s.flx.cdSent);
+  for (const d of dates) { try { await deleteDoc(doc(db, 'daily', d, 'scores', u)); } catch (e) {} }
+  try { await deleteDoc(doc(db, 'leaderboard', u)); } catch (e) {}
+  if (k) { try { await deleteDoc(doc(db, 'usernames', k)); } catch (e) {} }
+}
+
+/* Today-screen entry card */
+const _rt = window.renderToday;
+if (typeof _rt === 'function') window.renderToday = function () {
+  const r = _rt.apply(this, arguments);
+  try { const el = $('view-today'); if (el && !$('fl-c-glb')) {
+    const c = window.FocusLabCloud, ago = c && c.lastSync ? Math.max(1, Math.round((Date.now() - c.lastSync) / 60000)) : 0;
+    const sub = !uid() ? 'Sign in to compete worldwide' : !myName() ? 'Pick a unique username to join' : '@' + esc(myName()) + (ago ? ' · ☁️ synced ' + (ago < 2 ? 'just now' : ago + 'm ago') : ' · ☁️ auto-sync on');
+    el.insertAdjacentHTML('beforeend', `<div class="surface-card card-interactive" id="fl-c-glb" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="min-width:0"><span class="accent-text fx-k">Global leaderboard</span><div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sub}</div></div><span class="accent-text" style="font-weight:800;font-size:11px">Open →</span></div>`);
+    $('fl-c-glb').onclick = () => { try { sound.tap(); } catch (e) {} openLB(); }; } } catch (e) {}
+  return r;
+};
+window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
 </script>
 </body>
 </html>

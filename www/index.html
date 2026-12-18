@@ -1259,7 +1259,18 @@
         display: none !important;
       }
     }
-  </style>
+  
+    /* AdMob Banner Safe Spacing (only active on outer screens, never inside games) */
+    body.fl-banner-active #main-shell {
+      padding-bottom: 158px !important;
+    }
+    body.fl-banner-active #scroll-top-btn {
+      bottom: 144px !important;
+    }
+    body.fl-banner-active #edge-blur-bottom {
+      bottom: 122px !important;
+    }
+</style>
 </head>
 <body>   
     <!-- ================================================== -->
@@ -14901,6 +14912,110 @@
   // Sync immediately in case DOMContentLoaded already fired
   syncHeaderMetricsNow();
   updateFLAccountSettingsUI();
+</script>
+
+<!-- ================================================== -->
+<!-- FocusLab Google AdMob Native Bridge                -->
+<!-- ================================================== -->
+<script>
+  (function () {
+    // Real AdMob Ad Unit IDs
+    var BANNER_ID = 'ca-app-pub-5819250339610214/3641227373';
+    var INTERSTITIAL_ID = 'ca-app-pub-5819250339610214/4275972994';
+
+    // Set to false when ready for live production ads (keep true while testing on your own phone)
+    var USE_TEST_ADS = false;
+
+    var admobReady = false;
+    var bannerShown = false;
+    var interstitialLoaded = false;
+
+    function getAdMob() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    }
+
+    function isInGame() {
+      var arena = document.getElementById('view-arena');
+      return (arena && !arena.classList.contains('hidden-layer')) || (window.FocusLabAds && window.FocusLabAds.inArena);
+    }
+
+    async function initAdMob() {
+      var AdMob = getAdMob();
+      if (!AdMob || admobReady) return;
+      try {
+        await AdMob.initialize({
+          initializeForTesting: USE_TEST_ADS
+        });
+        admobReady = true;
+        preloadInterstitial();
+        if (!isInGame()) {
+          window.AndroidAdMob.showBanner();
+        }
+      } catch (e) {}
+    }
+
+    async function preloadInterstitial() {
+      var AdMob = getAdMob();
+      if (!AdMob || !admobReady) return;
+      try {
+        await AdMob.prepareInterstitial({
+          adId: INTERSTITIAL_ID,
+          isTesting: USE_TEST_ADS
+        });
+        interstitialLoaded = true;
+      } catch (e) {
+        interstitialLoaded = false;
+      }
+    }
+
+    window.AndroidAdMob = {
+      showBanner: async function () {
+        if (isInGame()) return;
+        var AdMob = getAdMob();
+        if (!AdMob || !admobReady || bannerShown) return;
+        try {
+          await AdMob.showBanner({
+            adId: BANNER_ID,
+            adSize: 'BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 68,
+            isTesting: USE_TEST_ADS
+          });
+          bannerShown = true;
+          document.body.classList.add('fl-banner-active');
+        } catch (e) {}
+      },
+      hideBanner: async function () {
+        document.body.classList.remove('fl-banner-active');
+        var AdMob = getAdMob();
+        if (!AdMob || !admobReady || !bannerShown) return;
+        try {
+          await AdMob.hideBanner();
+          bannerShown = false;
+        } catch (e) {}
+      },
+      showInterstitial: async function () {
+        if (isInGame()) return;
+        var AdMob = getAdMob();
+        if (!AdMob || !admobReady) return;
+        try {
+          if (!interstitialLoaded) await preloadInterstitial();
+          if (interstitialLoaded) {
+            await AdMob.showInterstitial();
+            interstitialLoaded = false;
+            preloadInterstitial();
+          }
+        } catch (e) {
+          interstitialLoaded = false;
+          preloadInterstitial();
+        }
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(initAdMob, 1400);
+    });
+  })();
 </script>
 </body>
 </html>

@@ -3173,9 +3173,11 @@
       try {
         var _s = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, _s);
-        var _em = localStorage.getItem('fl_user_email');
+        var _em = String(localStorage.getItem('fl_user_email') || '').trim().toLowerCase();
         if (_em && localStorage.getItem('fl_logged_in') === '1') {
-          localStorage.setItem('fl_acct_data_' + String(_em).trim().toLowerCase(), _s);
+          localStorage.setItem('fl_acct_data_' + _em, _s);
+        } else {
+          localStorage.setItem('fl_guest_data', _s);   // guest progress stays in its own slot
         }
       } catch (e) {}
     }
@@ -14847,6 +14849,12 @@
 
   function skipLogin() {
     try { localStorage.setItem('fl_skipped_login', '1'); } catch (e) {}
+    try {
+      if (!isFLSignedIn()) {
+        var _g = localStorage.getItem('fl_guest_data');
+        _flApplyStateObject(_g ? JSON.parse(_g) : null);   // guest sees only guest data (or a fresh start)
+      }
+    } catch (e) {}
     hideLoginPage();
     updateFLAccountSettingsUI();
   }
@@ -14944,12 +14952,11 @@
       try {
         _flApplyStateObject(JSON.parse(savedForTarget));
       } catch (e) {}
-    } else if (prev && prev !== target) {
-      // Switching to a brand-new different Google account on this device: start fresh for them
-      _flApplyStateObject(null);
-      _flSaveCurrentToAccount(target);
     } else {
-      // First time linking a Google account from Guest mode: keep current guest progress and bind it to this email
+      // Brand-new email on this device: start FRESH (never copy Guest or another account's data).
+      // Cloud progress, if this email has any, is merged in right after sign-in by the cloud module.
+      try { localStorage.setItem('fl_logged_in', '1'); localStorage.setItem('fl_user_email', target); } catch (e) {}
+      _flApplyStateObject(null);
       _flSaveCurrentToAccount(target);
     }
   }
@@ -14971,6 +14978,9 @@
         localStorage.removeItem('fl_skipped_login');
         localStorage.removeItem('fl_user_email');
         localStorage.removeItem('fl_user_name');
+        localStorage.removeItem('fl_user_uid');
+        localStorage.removeItem('fl_guest_data');
+        localStorage.removeItem(STORAGE_KEY);   // wipe the active save so nobody inherits this account's data
         // Clear active session view to a fresh Guest state so the next account never inherits this user's data
         _flApplyStateObject(null);
       } catch (e) {}

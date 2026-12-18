@@ -1281,6 +1281,33 @@
     body.fl-banner-active #edge-blur-bottom {
       bottom: 122px !important;
     }
+
+    /* Smooth 60fps Android WebView override (removes heavy runtime blur filters) */
+    .slide-blur-right, .slide-blur-left, .slide-blur-up, .stagger-card, .modal-sheet, #view-arena:not(.hidden-layer) {
+      filter: none !important;
+      animation-duration: 0.22s !important;
+      will-change: transform, opacity !important;
+    }
+    #edge-blur-top, #edge-blur-bottom {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    * {
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* v7 Snappy GPU-Only Spring Motion */
+    .card-interactive, .tactile-btn, .primary-cta, .today-step {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, border-color 0.16s ease !important;
+      will-change: transform;
+    }
+    .view-enter {
+      animation: v7SlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    @keyframes v7SlideIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
 </style>
 </head>
 <body>   
@@ -1489,8 +1516,8 @@
       </div>
     </div>
   </header>
-  <div id="edge-blur-top" aria-hidden="true"></div>
-  <div id="edge-blur-bottom" aria-hidden="true"></div>
+  
+  
 
   <!-- =======================================================================
        MAIN SCROLLABLE SHELL (TRAINING HUB & INSIGHTS)
@@ -3124,7 +3151,8 @@
           state.maxStageUnlocked[game.id] = 1;
         } else {
           const prevGame = GAMES.find(g => g.section === game.section && g.num === game.num - 1);
-          if (prevGame && state.stagePassed && state.stagePassed[stageKey(prevGame.id, 1)]) {
+          const secPassed = state.stagePassed ? Object.keys(state.stagePassed).filter(k => state.stagePassed[k] && k.startsWith(game.section.slice(0, 4))).length : 0;
+          if ((prevGame && state.stagePassed && state.stagePassed[stageKey(prevGame.id, 1)]) || secPassed >= Math.max(1, game.num - 1)) {
             maxSt = 1;
             state.maxStageUnlocked[game.id] = 1;
           }
@@ -14976,8 +15004,11 @@
         show('+' + entry.amount + ' Coins added!', true);
       } else if (entry.type === 'unlock_all') {
         if (!state.maxStageUnlocked) state.maxStageUnlocked = {};
+        if (!state.fx2) state.fx2 = { mu: {} };
+        if (!state.fx2.mu) state.fx2.mu = {};
         if (typeof GAMES !== 'undefined' && Array.isArray(GAMES)) {
           GAMES.forEach(function (g) {
+            state.fx2.mu[g.id] = 1;
             if (!state.maxStageUnlocked[g.id] || state.maxStageUnlocked[g.id] < 1) {
               state.maxStageUnlocked[g.id] = 1;
             }
@@ -15548,7 +15579,11 @@
   const btn = (id, t, p) => `<button id="${id}" class="${p ? 'primary-cta' : 'tactile-btn'}" style="width:100%;padding:12px;font-size:13px;font-weight:800;margin-top:8px">${t}</button>`;
 
   /* ---------- 1. Baseline + brain age ---------- */
-  const calcAge = c => Math.round(clamp(25 + (78 - c) / .35, 18, 90));
+  const calcAge = c => {
+    const _base = (typeof state !== 'undefined' && state.profile && state.profile.age >= 10 && state.profile.age <= 95) ? Number(state.profile.age) : 25;
+    const _delta = (75 - c) * 0.42;
+    return Math.round(clamp(_base + _delta, 14, 90));
+  };
   function baselineIntro() {
     X().asked = 1; saveState(); const b = ov();
     b.innerHTML = `<div class="accent-text fx-k">Baseline test · 2 min</div><h2 style="font-size:21px;font-weight:800;margin:4px 0 8px">Find your brain age</h2>
@@ -15562,9 +15597,36 @@
     const prev = x.brain; x.brain = { age, c, ca, ts: Date.now(), parts: res }; x.hist.push({ age, ts: Date.now() }); saveState();
     const dl = ca ? age - ca : null, msg = dl === null ? 'Add your age in Settings to compare' : dl < 0 ? `${-dl} yr${dl < -1 ? 's' : ''} younger than your age` : dl > 0 ? `${dl} yr${dl > 1 ? 's' : ''} above your age. Training moves this!` : 'Right on your age';
     const pv = prev ? `<div class="fx-c text-sub" style="margin-top:4px">Last time: ${prev.age}${age < prev.age ? ' · improved' : ''}</div>` : '';
-    ov().innerHTML = `<div class="fx-c accent-text fx-k">Your brain age</div><div class="fx-c font-num fx-glow" data-count="${age}" style="font-size:64px;font-weight:800;line-height:1.1">${age}</div><div class="fx-c" style="font-weight:800">${msg}</div>${pv}
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${res.map(q => `<div><div class="flex-between" style="font-size:11px;font-weight:800"><span>${LBL[q.k]} <span class="text-sub">· ${esc(q.d)}</span></span><span class="font-num">${q.s}</span></div><div class="fx-bar"><i style="width:${q.s}%"></i></div></div>`).join('')}</div>
+    const _baScore = Math.round(res.reduce((a, q) => a + q.s, 0) / Math.max(1, res.length));
+    const _baPin = Math.max(4, Math.min(96, _baScore));
+    const _baRating = _baScore >= 85 ? 'Excellent' : _baScore >= 70 ? 'Good' : _baScore >= 52 ? 'Average' : 'Needs Work';
+    const _baCol = _baScore >= 85 ? 'var(--emerald)' : _baScore >= 70 ? '#3B82F6' : _baScore >= 52 ? 'var(--amber)' : 'var(--accent)';
+    ov().innerHTML = `<div class="flex-center" style="gap:6px;justify-content:center;">
+        <span class="fx-c accent-text fx-k" style="margin:0">Your brain age</span>
+        <button id="ba-info-btn" type="button" class="info-q-btn" aria-label="What is Brain Age?">?</button>
+      </div>
+      <div id="ba-info-box" style="display:none;margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);font-size:11px;line-height:1.45;text-align:left;" class="text-sub">
+        <strong style="color:var(--text-main);display:block;margin-bottom:3px;">What does Brain Age mean?</strong>
+        It compares your reaction speed, memory, attention, and logic against typical age benchmarks. A <strong>lower</strong> number means sharper cognitive speed right now; a <strong>higher</strong> number just means those skills are currently slower (sleep, fatigue, and distraction all affect it). It is an estimate for training—not a medical score.
+      </div>
+      <div class="fx-c font-num fx-glow" data-count="${age}" style="font-size:64px;font-weight:800;line-height:1.1">${age}</div>
+      <div class="fx-c" style="font-weight:800">${msg}</div>${pv}
+      <div style="margin:14px 2px 6px;padding:10px 12px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-soft);">
+        <div class="flex-between" style="font-size:10.5px;font-weight:800;margin-bottom:8px;">
+          <span class="text-sub">Brain Performance Rating</span>
+          <span class="font-num" style="color:${_baCol}">${_baRating} (${_baScore}/100)</span>
+        </div>
+        <div style="position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,#EF4444 0%,#F59E0B 45%,#3B82F6 72%,#10B981 100%);">
+          <div style="position:absolute;top:-4px;left:${_baPin}%;transform:translateX(-50%);width:20px;height:20px;border-radius:999px;background:var(--bg-elevated);border:3px solid ${_baCol};box-shadow:0 2px 6px rgba(0,0,0,0.28);"></div>
+        </div>
+        <div class="font-num text-mut" style="display:flex;justify-content:space-between;font-size:8.5px;font-weight:800;margin-top:6px;">
+          <span>Bad</span><span>Average</span><span>Good</span><span>Excellent</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${res.map(q => `<div><div class="flex-between" style="font-size:11px;font-weight:800"><span>${LBL[q.k]} <span class="text-sub">· ${esc(q.d)}</span></span><span class="font-num">${q.s}</span></div><div class="fx-bar"><i style="width:${q.s}%"></i></div></div>`).join('')}</div>
       <p class="text-sub" style="font-size:10px;margin:12px 0 0">Estimate from a short test; results vary with sleep, device and mood.</p>${btn('fx-ok', 'Done', 1)}`;
+    const _bi = $('#ba-info-btn'), _bb = $('#ba-info-box');
+    if (_bi && _bb) _bi.onclick = () => { _bb.style.display = _bb.style.display === 'none' ? 'block' : 'none'; };
     $('#fx-ok').onclick = close; checkBadges();
   }
 
@@ -15840,7 +15902,7 @@
   const _gf = getGameFrontierStage;
   getGameFrontierStage = function (game) {
     const m = MASTER[game.id];
-    if (m) { const z = state.fx2 = state.fx2 || { mu: {} }; if (!z.mu[game.id]) { if (m.cond()) { z.mu[game.id] = 1; state.maxStageUnlocked[game.id] = Math.max(1, state.maxStageUnlocked[game.id] || 0); setTimeout(() => { toast('🔓 Master drill unlocked: ' + game.title); saveState(); }, 60); } else { state.maxStageUnlocked[game.id] = 0; return 0; } } }
+    if (m) { const z = state.fx2 = state.fx2 || { mu: {} }; if (!z.mu[game.id]) { if ((state.maxStageUnlocked && state.maxStageUnlocked[game.id] >= 1) || m.cond()) { z.mu[game.id] = 1; state.maxStageUnlocked[game.id] = Math.max(1, state.maxStageUnlocked[game.id] || 0); setTimeout(() => { toast('🔓 Master drill unlocked: ' + game.title); saveState(); }, 60); } else { state.maxStageUnlocked[game.id] = 0; return 0; } } }
     return _gf.apply(this, arguments);
   };
   const _ou = openUnlockModal;

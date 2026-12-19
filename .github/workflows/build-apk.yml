@@ -6,8 +6,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,26 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Use or Save Permanent Debug Keystore
-        run: |
-          mkdir -p ~/.android
-          if [ -f debug.keystore ]; then
-            echo "Using saved permanent debug.keystore..."
-            cp debug.keystore ~/.android/debug.keystore
-          else
-            echo "Generating permanent debug.keystore and saving to repo..."
-            keytool -genkey -v -keystore debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-            cp debug.keystore ~/.android/debug.keystore
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add debug.keystore
-            git commit -m "Save permanent debug.keystore to lock SHA-1"
-            git push
-          fi
 
       - name: Install dependencies & add Android
         run: |
@@ -61,22 +39,46 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           ADMOB_ID="ca-app-pub-5819250339610214~5644894981"
-          
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"${ADMOB_ID}\"/>\n    </application>|" "$MANIFEST"
 
-      - name: Build Debug APK
+      - name: Decode Permanent Keystore
+        env:
+          FL_KEYSTORE_B64: ${{ secrets.FL_KEYSTORE_B64 }}
+        run: |
+          mkdir -p android/app
+          echo "$FL_KEYSTORE_B64" | base64 -d > android/app/focuslab-release.jks
+
+      - name: Build Signed Release APK
         working-directory: android
+        env:
+          FL_STORE_PASSWORD: ${{ secrets.FL_STORE_PASSWORD }}
+          FL_KEY_ALIAS: ${{ secrets.FL_KEY_ALIAS }}
+          FL_KEY_PASSWORD: ${{ secrets.FL_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/focuslab-release.jks" \
+            -Pandroid.injected.signing.store.password="$FL_STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$FL_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$FL_KEY_PASSWORD"
 
-      - name: Print Debug SHA-1 Fingerprint
-        working-directory: android
-        run: ./gradlew signingReport
+      - name: Print Permanent SHA-1 & SHA-256 Fingerprints
+        env:
+          FL_STORE_PASSWORD: ${{ secrets.FL_STORE_PASSWORD }}
+          FL_KEY_ALIAS: ${{ secrets.FL_KEY_ALIAS }}
+        run: |
+          keytool -list -v \
+            -keystore android/app/focuslab-release.jks \
+            -alias "$FL_KEY_ALIAS" \
+            -storepass "$FL_STORE_PASSWORD" | grep -E "SHA1:|SHA256:"
+
+      - name: Clean up decoded keystore
+        if: always()
+        run: rm -f android/app/focuslab-release.jks
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: FocusLab-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           

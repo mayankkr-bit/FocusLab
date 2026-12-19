@@ -3241,7 +3241,7 @@
       distractionShield: false,
       bossCrests: 0,
       stageBestScore: {},
-      stagePassed: null,
+      stagePassed: {},
       stageBestTimeSec: {},
       stageAiTwists: {},
       sectionSkillEMA: {
@@ -3272,7 +3272,7 @@
     // (window.state always returns the CURRENT state object, and assigning to it works too).
     Object.defineProperty(window, 'state', { configurable: true, get: function () { return state; }, set: function (v) { state = v; } });
     window.STORAGE_KEY = STORAGE_KEY;
-    if (!state.stagePassed) {
+    if (!state.stagePassed || typeof state.stagePassed !== 'object') {
       // Migrate old saves: treat stages that met the points gate as passed
       state.stagePassed = {};
       Object.entries(state.stageBestScore).forEach(([k, v]) => {
@@ -15397,11 +15397,6 @@
         _flApplyStateObject(_g ? JSON.parse(_g) : null);   // guest sees only guest data (or a fresh start)
       }
     } catch (e) {}
-    if (typeof syncHeaderMetricsNow === 'function') syncHeaderMetricsNow();
-    if (typeof renderToday === 'function') { try { renderToday(); } catch (e) {} }
-    if (typeof renderHub === 'function') { try { renderHub(); } catch (e) {} }
-    if (typeof renderInsights === 'function') { try { renderInsights(); } catch (e) {} }
-    if (typeof renderSettings === 'function') { try { renderSettings(); } catch (e) {} }
     hideLoginPage();
     updateFLAccountSettingsUI();
   }
@@ -15422,8 +15417,10 @@
           try { if (window.FocusLabCloud && window.FocusLabCloud.bridgeSignIn) await window.FocusLabCloud.bridgeSignIn(result); } catch (e) {}
           hideLoginPage();
           updateFLAccountSettingsUI();
-          // Run first-time setup (Name, Age, Gender & Coach Goal) if this account is brand new
+          var _setupDone = false;
           var _runNewAccountSetup = function () {
+            if (_setupDone) return;
+            _setupDone = true;
             try {
               if (typeof isProfileComplete === 'function' && !isProfileComplete() && typeof openProfileSetup === 'function') {
                 openProfileSetup(false);
@@ -15433,7 +15430,7 @@
             } catch (e) {}
           };
           window.addEventListener('fl-cloud-ready', _runNewAccountSetup, { once: true });
-          setTimeout(_runNewAccountSetup, 800);
+          setTimeout(_runNewAccountSetup, 1200);
           if (fromSettings) {
             if (typeof sound !== 'undefined' && sound.celebrate) sound.celebrate();
             await flAlert('Account Connected', 'Your Google account is now linked and your FocusLab progress is safe.', 'success');
@@ -15488,12 +15485,21 @@
   function _flApplyStateObject(obj) {
     try {
       if (typeof state !== 'undefined' && typeof defaultState !== 'undefined') {
-        var fresh = JSON.parse(JSON.stringify(obj || defaultState));
-        state = Object.assign(JSON.parse(JSON.stringify(defaultState)), fresh);
+        var base = JSON.parse(JSON.stringify(defaultState));
+        var fresh = obj ? JSON.parse(JSON.stringify(obj)) : {};
+        var merged = Object.assign(base, fresh);
+        if (!merged.stagePassed || typeof merged.stagePassed !== 'object') merged.stagePassed = {};
+        if (!merged.stageBestScore || typeof merged.stageBestScore !== 'object') merged.stageBestScore = {};
+        if (!merged.stageBestTimeSec || typeof merged.stageBestTimeSec !== 'object') merged.stageBestTimeSec = {};
+        if (!merged.stageAiTwists || typeof merged.stageAiTwists !== 'object') merged.stageAiTwists = {};
+        if (!merged.maxStageUnlocked || typeof merged.maxStageUnlocked !== 'object') merged.maxStageUnlocked = JSON.parse(JSON.stringify(defaultState.maxStageUnlocked));
+        if (!Array.isArray(merged.sessionHistory)) merged.sessionHistory = [];
+        state = merged;
         if (typeof saveState === 'function') saveState();
         if (typeof syncHeaderMetricsNow === 'function') syncHeaderMetricsNow();
         if (typeof renderToday === 'function') { try { renderToday(); } catch (e) {} }
         if (typeof renderHub === 'function') { try { renderHub(); } catch (e) {} }
+        if (typeof renderInsights === 'function') { try { renderInsights(); } catch (e) {} }
         if (typeof renderSettings === 'function') { try { renderSettings(); } catch (e) {} }
       }
     } catch (e) {}
@@ -17015,7 +17021,7 @@ async function applyRemote(u, d) {
 function refreshUI() {
   const s = S(), w = window;
   try { if (typeof w.applyTheme === 'function' && s && s.theme) w.applyTheme(s.theme); } catch (e) {}
-  ['syncHeaderMetricsNow', 'renderHub', 'renderToday', 'renderSettings'].forEach(n => { try { if (typeof w[n] === 'function') w[n](); } catch (e) {} });
+  ['syncHeaderMetricsNow', 'renderHub', 'renderToday', 'renderInsights', 'renderSettings'].forEach(n => { try { if (typeof w[n] === 'function') w[n](); } catch (e) {} });
 }
 
 async function syncToCloud(u) {
@@ -17049,6 +17055,7 @@ async function loadFromCloud(u) {
   const localSnap = JSON.parse(JSON.stringify(s));
   const localHasProgress = (Number(localSnap && localSnap.totalCompleted) || 0) > 0 || ((localSnap && localSnap.sessionHistory) || []).length > 0;
   const nextState = localHasProgress ? mergeStates(localSnap, cloud) : cloud;
+  if (!nextState.stagePassed || typeof nextState.stagePassed !== 'object') nextState.stagePassed = {};
   assignInPlace(s, nextState);      // in place: keeps nested object references alive
   try { origSave && origSave.call(window); } catch (e) {}                     // writes localStorage (STORAGE_KEY) + per-account snapshot
   ready.add(u); startListen(u);
@@ -17076,11 +17083,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && tim
 window.addEventListener('online', () => { const u = uid(); if (u && !ready.has(u)) pull(u); else scheduleCloudSync(); });
 
 /* ---- bridge: the app signs in with the native Capacitor plugin, but Firestore needs a JS-SDK user ---- */
-function bridgeSignIn(result) {
+async function bridgeSignIn(result) {
   const c = result && result.credential;
-  if (!c || !c.idToken) { console.warn('[FocusLabCloud] native sign-in returned no idToken; cloud sync stays off'); return; }
-  setTimeout(() => signInWithCredential(auth, GoogleAuthProvider.credential(c.idToken, c.accessToken || undefined))
-    .catch(e => console.warn('[FocusLabCloud] JS sign-in failed', e)), 400);   // 400ms: let the app finish its own account switch first
+  if (!c || !c.idToken) { console.warn('[FocusLabCloud] native sign-in returned no idToken; cloud sync stays off'); return false; }
+  try {
+    await signInWithCredential(auth, GoogleAuthProvider.credential(c.idToken, c.accessToken || undefined));
+    return true;
+  } catch (e) {
+    console.warn('[FocusLabCloud] JS sign-in failed', e);
+    return false;
+  }
 }
 async function beforeSignOut() {            // flush this user's data first, then drop the JS session BEFORE the app resets local state
   const u = uid(); clearTimeout(timer); timer = null;

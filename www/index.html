@@ -1217,11 +1217,6 @@
       #ins-human-bench-card {
         grid-column: span 2;
       }
-      #ins-hist-list {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
-      }
       #view-settings {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1332,6 +1327,61 @@
         transform: translate3d(0, 0, 0);
         filter: blur(0px);
       }
+    }
+
+    /* v10 · Interior Visual Polish & Cleaner Hierarchy */
+    .surface-card {
+      border-radius: 22px !important;
+      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    #main-shell {
+      gap: 14px;
+    }
+    .today-step {
+      padding: 13px 15px !important;
+      border-radius: 18px !important;
+    }
+    .primary-cta {
+      border-radius: 16px !important;
+      letter-spacing: -0.015em !important;
+    }
+    .tactile-btn {
+      border-radius: 15px !important;
+    }
+    #top-header {
+      box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* v12 · Truly Fixed Top Header (Never Stretches/Bounces on Scroll) + Interior Polish */
+    #top-header {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 35 !important;
+      width: 100% !important;
+      background-color: var(--bg-page) !important;
+      border-bottom: 1px solid var(--border-soft) !important;
+      box-shadow: 0 3px 14px -4px rgba(15, 23, 42, 0.08) !important;
+      transform: translate3d(0, 0, 0) !important;
+      will-change: transform;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #main-shell {
+      padding-top: calc(106px + env(safe-area-inset-top, 0px)) !important;
+    }
+    @media (min-width: 860px) {
+      #top-header {
+        left: 236px !important;
+        width: calc(100% - 236px) !important;
+      }
+    }
+    /* Hide duplicate Leaderboard / Badges row inside Today section since they now live pinned in #top-header */
+    #view-today .fx-row,
+    #view-today [data-fx="board"],
+    #view-today [data-fx="badges"],
+    #view-today .fx-today-extras {
+      display: none !important;
     }
 </style>
 </head>
@@ -1531,15 +1581,22 @@
         </div>
       </div>
 
-      <!-- Row 2: Compact Metric Strip (Crests, Streak & Distraction Shield) -->
-      <div class="flex-between" style="gap: 8px; padding-top: 4px; border-top: 1px solid var(--border-soft);">
+      <!-- Row 2: Compact Metric Strip + Pinned Leaderboard & Badges -->
+      <div class="flex-between" style="gap: 8px; padding-top: 5px; border-top: 1px solid var(--border-soft);">
         <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
           <span id="header-crests-lbl" class="font-num" style="font-size: 10.5px; font-weight: 800; color: var(--amber); white-space: nowrap;">0 Crests</span>
           <span style="opacity: 0.28;">•</span>
           <span id="header-streak-lbl" class="font-num text-sub" style="font-size: 10.5px; font-weight: 700; white-space: nowrap;">0d Streak</span>
         </div>
 
-        
+        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <button type="button" id="hdr-lb-btn" class="pill-btn flex-center" onclick="if(window.flOpenGlobalLB){window.flOpenGlobalLB();}else if(window.FocusLabLB&&window.FocusLabLB.open){window.FocusLabLB.open();}else{var b=document.querySelector('[data-fx=board],[data-lb],#fx-lb-btn');if(b)b.click();}" style="padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; gap: 4px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-accent);" title="Leaderboard">
+            <span>🏆</span><span>Board</span>
+          </button>
+          <button type="button" id="hdr-badges-btn" class="pill-btn flex-center" onclick="if(window.flOpenBadges){window.flOpenBadges();}else{var b=document.querySelector('[data-fx=badges],#fx-badges-btn');if(b)b.click();}" style="padding: 4px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; gap: 4px; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217,119,6,0.3);" title="Badges">
+            <span>🎖️</span><span>Badges</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -2036,20 +2093,7 @@
 
       <!-- TAB 3: HISTORY -->
       <div id="ins-pane-history" class="hidden-layer" style="display: flex; flex-direction: column; gap: 11px;">
-        <div class="surface-card" style="padding: 15px;">
-          <div class="flex-between" style="margin-bottom: 9px;">
-            <h4 style="font-size: 14px; font-weight: 800; margin: 0;">Recent Sessions</h4>
-            <span id="ins-hist-count" class="font-num text-sub" style="font-size: 10.5px; font-weight: 700;">0 Runs</span>
-          </div>
-          <div id="ins-hist-filters" style="display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto;">
-            <button type="button" class="audit-filter-btn active" data-sec="all">All</button>
-            <button type="button" class="audit-filter-btn" data-sec="concentration">Concentration</button>
-            <button type="button" class="audit-filter-btn" data-sec="reflex">Reflex</button>
-            <button type="button" class="audit-filter-btn" data-sec="memory">Memory</button>
-            <button type="button" class="audit-filter-btn" data-sec="iq">IQ</button>
-          </div>
-          <div id="ins-hist-list" style="display: flex; flex-direction: column; gap: 7px;"></div>
-        </div>
+        <div id="fx-logs"></div>
       </div>
 
     </section>
@@ -3050,6 +3094,118 @@
           'Builds mental imagery and spatial coordinate tracking.',
           'Enhances mental arithmetic and geometric visualization.'
         ]
+      },
+      {
+        id: 'conc_7', section: 'concentration', num: 7, timedGhost: false,
+        title: 'Gaze Drift',
+        desc: 'Hold your thumb inside the gliding ring while ignoring edge pop-ups.',
+        steps: [
+          'Press and hold inside the moving crimson ring.',
+          'Keep tracking smoothly and ignore every bright pop-up at the edges.'
+        ],
+        diagram: `<div style="display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;"><span class="accent-bg shape-circle" style="width:12px;height:12px;display:inline-block;"></span><span>Hold Ring</span><span>+</span><span style="padding:2px 7px;border-radius:6px;background:var(--amber-soft);color:var(--amber);">Ignore Pop-ups</span></div>`,
+        benefits: [
+          'Trains sustained motor-attentional lock under peripheral distraction.',
+          'Builds resistance to impulsive pop-up taps.'
+        ]
+      },
+      {
+        id: 'conc_8', section: 'concentration', num: 8, timedGhost: false,
+        title: 'Dual-Task Arithmetic Scan',
+        desc: 'Solve top sums while tracking the 3×3 target dot below.',
+        steps: [
+          'Watch the sum at the top and the glowing 3×3 dot below.',
+          'Tap the matching sum answer while keeping your count of lit cells.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">7 + 4 = ?</span><span>+</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">3×3 Dot</span></div>`,
+        benefits: [
+          'Exercises divided attention between numerical processing and spatial scan.',
+          'Improves multitasking accuracy under mild cognitive load.'
+        ]
+      },
+      {
+        id: 'refl_6', section: 'reflex', num: 6, timedGhost: false,
+        title: 'Sound-or-Sight',
+        desc: 'React to high beep, low beep, or crimson flash with the right pad.',
+        steps: [
+          'Listen closely for a HIGH tone or LOW tone, or watch for a crimson flash.',
+          'Tap HIGH, LOW, or FLASH immediately when triggered.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--blue-soft);color:var(--blue);">HIGH</span><span style="padding:3px 7px;border-radius:7px;background:var(--purple-soft);color:var(--purple);">LOW</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">FLASH</span></div>`,
+        benefits: [
+          'Expands reflex training beyond vision into auditory-motor speed.',
+          'Sharpens cross-modal cue discrimination.'
+        ]
+      },
+      {
+        id: 'refl_7', section: 'reflex', num: 7, timedGhost: false,
+        title: 'Shrinking Target Tap',
+        desc: 'Tap shrinking targets before they vanish; center hits score highest.',
+        steps: [
+          'Targets appear and shrink over ~1.2 seconds.',
+          'Tap as close to the center as possible; missing a target breaks your streak.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">Big</span><span>→</span><span class="accent-bg shape-circle" style="padding:3px 8px;">Bullseye</span></div>`,
+        benefits: [
+          'Combines rapid reaction speed with fine spatial accuracy.',
+          'Rewards calm precision over frantic button-mashing.'
+        ]
+      },
+      {
+        id: 'memo_6', section: 'memory', num: 6, timedGhost: false,
+        title: 'Audio Digit Span',
+        desc: 'Hear a sequence of tones & digits, then recall forward or reversed.',
+        steps: [
+          'Listen to the pitched digit sequence (no numbers shown on screen).',
+          'Tap the digits back in the requested order (Forward or Reverse).'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">♪ 4-8-2</span><span>→</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">2-8-4</span></div>`,
+        benefits: [
+          'Strengthens the phonological loop and auditory working memory.',
+          'Builds reverse-order mental manipulation.'
+        ]
+      },
+      {
+        id: 'memo_7', section: 'memory', num: 7, timedGhost: false,
+        title: 'Word Pair Recall',
+        desc: 'Memorize word pairs, solve a quick sum, then match the missing pair.',
+        steps: [
+          'Study the word pairs for 5 seconds.',
+          'Answer the quick sum, then pick the matching partner word.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">Apple→Orbit</span><span>→</span><span style="padding:3px 7px;border-radius:7px;background:var(--amber-soft);color:var(--amber);">6+5</span><span>→</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">Match</span></div>`,
+        benefits: [
+          'Trains associative memory under interference.',
+          'Improves recall after brief context switches.'
+        ]
+      },
+      {
+        id: 'iq_5', section: 'iq', num: 5, timedGhost: false,
+        title: 'Balance Scale Logic',
+        desc: 'Deduce shape weights from balance pans and pick the balancing choice.',
+        steps: [
+          'Read the balance equations shown on the two-pan scales.',
+          'Select the option that balances the final scale.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">●● = ▲</span><span>→</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">Balance</span></div>`,
+        benefits: [
+          'Builds algebraic substitution and relational reasoning.',
+          'Strengthens quantitative deduction.'
+        ]
+      },
+      {
+        id: 'iq_6', section: 'iq', num: 6, timedGhost: false,
+        title: 'Mental Cube Fold',
+        desc: 'Fold the 2D cross net in your mind and pick the matching 3D cube.',
+        steps: [
+          'Inspect the 3 symbols placed on the unfolded 2D cube net.',
+          'Pick the folded cube option whose faces match the layout.'
+        ],
+        diagram: `<div class="font-num" style="display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;"><span style="padding:3px 7px;border-radius:7px;background:var(--bg-subtle);">2D Net</span><span>→</span><span class="accent-bg" style="padding:3px 7px;border-radius:7px;">3D Cube</span></div>`,
+        benefits: [
+          'Trains 3D mental rotation and spatial projection.',
+          'Strengthens geometric visualization for exams.'
+        ]
       }
     ];
 
@@ -3097,7 +3253,8 @@
       maxStageUnlocked: {
         conc_1: 1, conc_2: 1, conc_3: 0, conc_4: 0, conc_5: 0, conc_6: 0,
         refl_1: 1, refl_2: 0, refl_3: 0, refl_4: 0, refl_5: 0,
-        memo_1: 1, memo_2: 0, memo_3: 0, memo_4: 0, memo_5: 0
+        memo_1: 1, memo_2: 0, memo_3: 0, memo_4: 0, memo_5: 0, memo_6: 0, memo_7: 0,
+        conc_7: 0, conc_8: 0, refl_6: 0, refl_7: 0, iq_5: 0, iq_6: 0
       },
       todayDate: todayStr(),
       todayCount: 0,
@@ -3496,6 +3653,48 @@
         const changes = Math.min(5, 1 + Math.floor(s / 2));
         const studyMs = Math.max(1650, 2850 - (s - 1) * 140);
         return { label: `${rows}×${cols} • ${changes} Deltas`, twist, cfg: { rows, cols, studyMs, changes, rounds: 4, shiftCol: twistId === 'PHANTOM_SHIFT', twistId } };
+      }
+
+      if (gameId === 'conc_7') {
+        const dur = 14000 + Math.min(6000, (s - 1) * 1000);
+        const speed = 0.75 + Math.min(1.4, (s - 1) * 0.16);
+        const popMs = Math.max(1100, 2200 - (s - 1) * 160);
+        return { label: `${dur / 1000}s Hold • Drift ${speed.toFixed(1)}×`, twist, cfg: { dur, speed, popMs, radius: Math.max(38, 54 - s * 2), twistId } };
+      }
+      if (gameId === 'conc_8') {
+        const rounds = Math.min(12, 6 + s);
+        const maxSum = Math.min(25, 12 + s * 2);
+        return { label: `${rounds} Sums • 3×3 Scan`, twist, cfg: { rounds, maxSum, twistId } };
+      }
+      if (gameId === 'refl_6') {
+        const trials = Math.min(14, 7 + s);
+        const windowMs = Math.max(820, 1450 - (s - 1) * 90);
+        return { label: `${trials} Cues • ${windowMs}ms`, twist, cfg: { trials, windowMs, twistId } };
+      }
+      if (gameId === 'refl_7') {
+        const targets = Math.min(18, 9 + s * 2);
+        const shrinkMs = Math.max(760, 1300 - (s - 1) * 75);
+        return { label: `${targets} Targets • ${(shrinkMs / 1000).toFixed(2)}s`, twist, cfg: { targets, shrinkMs, twistId } };
+      }
+      if (gameId === 'memo_6') {
+        const len = Math.min(7, 3 + Math.min(4, Math.floor((s + 1) / 2)));
+        const rounds = Math.min(6, 3 + Math.floor(s / 2));
+        const reverseMode = s >= 2;
+        return { label: `${len} Digits • ${reverseMode ? 'Reverse' : 'Forward'}`, twist, cfg: { len, rounds, reverseMode, twistId } };
+      }
+      if (gameId === 'memo_7') {
+        const pairs = Math.min(8, 4 + Math.floor((s + 1) / 2));
+        const rounds = Math.min(6, 3 + Math.floor(s / 2));
+        return { label: `${pairs} Pairs • Sum Distractor`, twist, cfg: { pairs, rounds, twistId } };
+      }
+      if (gameId === 'iq_5') {
+        const rounds = Math.min(10, 5 + s);
+        const eqCount = s >= 3 ? 3 : 2;
+        return { label: `${rounds} Scales • ${eqCount} Rules`, twist, cfg: { rounds, eqCount, twistId } };
+      }
+      if (gameId === 'iq_6') {
+        const rounds = Math.min(10, 5 + s);
+        return { label: `${rounds} Nets • 3D Fold`, twist, cfg: { rounds, twistId } };
       }
 
       const grid = s === 1 ? 3 : (s === 2 ? 4 : (s <= 6 ? 5 : 6));
@@ -5064,9 +5263,9 @@
         runSchulteStage(spec);
       } else if (game.id === 'conc_2') {
         const pairPool = [
-          ['O', '0'], ['0', 'O'], ['E', 'F'], ['F', 'E'],
-          ['8', 'B'], ['B', '8'], ['5', 'S'], ['S', '5'],
-          ['Q', 'O'], ['M', 'N'], ['V', 'W'], ['6', 'G']
+          ['E', 'F'], ['F', 'E'], ['C', 'G'], ['P', 'R'],
+          ['H', 'K'], ['M', 'W'], ['X', 'Y'], ['A', 'V'],
+          ['T', 'L'], ['D', 'P'], ['U', 'V'], ['Z', 'N']
         ];
         const startT = performance.now();
         let hits = 0, misses = 0, boardNum = 0, remainingOnBoard = 0, rts = [], tBoard = startT;
@@ -6193,8 +6392,9 @@
               b.style.borderColor = 'var(--accent)';
               b.style.background = 'var(--accent-soft)';
               after(() => { b.style.borderColor = ''; b.style.background = ''; }, 240);
-              stepLbl.textContent = `MISS ${misses}/3 • STEP ${foundInRound + 1} OF ${totalInRound}`;
-              if (bossMode || misses >= 3) {
+              const maxMiss = bossMode ? 2 : 4;
+              stepLbl.textContent = `MISS ${misses}/${maxMiss} • STEP ${foundInRound + 1} OF ${totalInRound}`;
+              if (misses >= maxMiss) {
                 locked = true;
                 return after(() => completeGame({
                   correctActions: hits,
@@ -6306,7 +6506,8 @@
               locked = true;
               misses++;
               sound.softMiss();
-              if (bossMode || misses >= 3) {
+              const _m2Max = bossMode ? 2 : 4;
+              if (misses >= _m2Max) {
                 after(() => completeGame({
                   correctActions: hits,
                   wrongActions: misses,
@@ -6696,6 +6897,378 @@
           }
         }
         nextPath();
+      } else if (game.id === 'conc_7') {
+        const startT = performance.now();
+        let insideMs = 0, totalMs = 0, falsePopTaps = 0, holding = false, pointerX = 0, pointerY = 0;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;';
+        wrap.appendChild(promptBar('Hold inside the <strong class="accent-text">gliding ring</strong> • Ignore edge pop-ups'));
+        const arena = document.createElement('div');
+        arena.className = 'surface-card';
+        arena.style.cssText = 'width:100%;aspect-ratio:1/1;max-width:340px;border-radius:26px;position:relative;overflow:hidden;touch-action:none;';
+        const ring = document.createElement('div');
+        ring.className = 'shape-circle flex-center';
+        const rPx = spec.radius || 46;
+        ring.style.cssText = `position:absolute;width:${rPx*2}px;height:${rPx*2}px;border:3px solid var(--accent);background:var(--accent-soft);left:0;top:0;pointer-events:none;`;
+        ring.innerHTML = `<span class="font-num accent-text" style="font-size:10px;font-weight:800;">HOLD</span>`;
+        arena.appendChild(ring);
+        wrap.appendChild(arena);
+        stage.appendChild(wrap);
+
+        const updatePt = e => { const rc = arena.getBoundingClientRect(); pointerX = e.clientX - rc.left; pointerY = e.clientY - rc.top; };
+        arena.addEventListener('pointerdown', e => { holding = true; updatePt(e); });
+        arena.addEventListener('pointermove', e => { if (holding) updatePt(e); });
+        const stopHold = () => { holding = false; };
+        arena.addEventListener('pointerup', stopHold); arena.addEventListener('pointercancel', stopHold);
+
+        const spawnPop = () => {
+          if (!isAlive()) return;
+          const pop = document.createElement('button');
+          pop.type = 'button';
+          pop.className = 'tactile-btn font-num';
+          const w = arena.clientWidth || 320, h = arena.clientHeight || 320;
+          const edge = Math.random() < 0.5;
+          pop.style.cssText = `position:absolute;z-index:8;padding:6px 10px;font-size:10px;font-weight:800;border-color:var(--amber);background:var(--amber-soft);color:var(--amber);left:${edge ? 8 : Math.max(8, w - 88)}px;top:${10 + Math.random() * (h - 60)}px;`;
+          pop.textContent = 'ALERT!';
+          pop.addEventListener('pointerdown', ev => { ev.stopPropagation(); falsePopTaps++; sound.softMiss(); pop.remove(); });
+          arena.appendChild(pop);
+          after(() => { if (pop.parentNode) pop.remove(); }, Math.min(1400, spec.popMs * 0.7));
+          after(spawnPop, spec.popMs);
+        };
+        after(spawnPop, 900);
+
+        let rx = 160, ry = 160, prevNow = startT;
+        startLoop(now => {
+          const dt = (now - prevNow) / 1000; prevNow = now;
+          const elapsed = now - startT;
+          const rem = Math.max(0, spec.dur - elapsed);
+          hudTimer.textContent = `${(rem/1000).toFixed(1)}s`;
+          const w = arena.clientWidth || 320, h = arena.clientHeight || 320;
+          rx = w * 0.5 + Math.sin(elapsed * 0.0011 * spec.speed) * (w * 0.28);
+          ry = h * 0.5 + Math.cos(elapsed * 0.0015 * spec.speed) * (h * 0.28);
+          ring.style.transform = `translate3d(${(rx - rPx).toFixed(1)}px, ${(ry - rPx).toFixed(1)}px, 0)`;
+          totalMs += dt * 1000;
+          const inside = holding && Math.hypot(pointerX - rx, pointerY - ry) <= rPx + 8;
+          if (inside) { insideMs += dt * 1000; ring.style.background = 'var(--emerald-soft)'; ring.style.borderColor = 'var(--emerald)'; }
+          else { ring.style.background = 'var(--accent-soft)'; ring.style.borderColor = 'var(--accent)'; }
+          const pct = Math.round((insideMs / Math.max(1, totalMs)) * 100);
+          hudStep.textContent = `${pct}% Lock`;
+          if (rem <= 0) {
+            const acc = Math.max(0, Math.min(100, (insideMs / Math.max(1, totalMs)) * 100));
+            completeGame({ correctActions: Math.max(1, Math.round(acc / 10)), wrongActions: falsePopTaps, accuracyOverride: acc, speedEfficiency: acc / 100, primaryResult: `${pct}%`, speedLabel: 'Ring Lock' });
+          }
+        });
+      } else if (game.id === 'conc_8') {
+        let r = 0, hits = 0, misses = 0, rts = [], t0 = 0, locked = false;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;';
+        const qCard = document.createElement('div');
+        qCard.className = 'surface-card';
+        qCard.style.cssText = 'padding:14px;text-align:center;';
+        qCard.innerHTML = `<div class="text-mut" style="font-size:10px;font-weight:800;text-transform:uppercase;">Solve Sum &amp; Note Dot</div><div id="dt-q" class="font-num accent-text" style="font-size:28px;font-weight:800;margin-top:4px;">--</div>`;
+        wrap.appendChild(qCard);
+        const miniGrid = document.createElement('div');
+        miniGrid.className = 'surface-card';
+        miniGrid.style.cssText = 'padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:168px;margin:0 auto;';
+        const miniCells = Array.from({ length: 9 }, () => { const d = document.createElement('div'); d.style.cssText = 'height:36px;border-radius:10px;background:var(--bg-subtle);'; miniGrid.appendChild(d); return d; });
+        wrap.appendChild(miniGrid);
+        const ansRow = document.createElement('div');
+        ansRow.className = 'grid-2';
+        wrap.appendChild(ansRow);
+        stage.appendChild(wrap);
+
+        const nextRound = () => {
+          if (!isAlive()) return;
+          if (r >= spec.rounds) {
+            const { meanMs } = analyzePsychometricTelemetry(rts);
+            return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: meanMs ? Math.max(0, Math.min(1, (2200 - meanMs)/1500)) : 0.7, reactionSamples: rts, primaryResult: `${hits}/${spec.rounds}`, speedLabel: 'Dual Tasks' });
+          }
+          r++; locked = false; hudStep.textContent = `${r}/${spec.rounds}`;
+          const a = 2 + Math.floor(Math.random() * Math.max(6, spec.maxSum - 4));
+          const b = 1 + Math.floor(Math.random() * 9);
+          const ans = a + b;
+          const dotIdx = Math.floor(Math.random() * 9);
+          miniCells.forEach((c, i) => { c.style.background = i === dotIdx ? 'var(--accent)' : 'var(--bg-subtle)'; });
+          qCard.querySelector('#dt-q').textContent = `${a} + ${b} = ?`;
+          const choices = Array.from(new Set([ans, ans + 1, Math.max(1, ans - 1), ans + 2])).slice(0, 4).sort(() => Math.random() - 0.5);
+          ansRow.innerHTML = '';
+          t0 = performance.now();
+          choices.forEach(val => {
+            const btn = document.createElement('button');
+            btn.className = 'tactile-btn font-num';
+            btn.style.cssText = 'padding:14px;font-size:18px;font-weight:800;';
+            btn.textContent = val;
+            btn.addEventListener('pointerdown', () => {
+              if (locked || !isAlive()) return;
+              locked = true;
+              if (val === ans) { hits++; rts.push(performance.now() - t0); sound.tap(hits); btn.style.borderColor = 'var(--emerald)'; }
+              else { misses++; sound.softMiss(); btn.style.borderColor = 'var(--accent)'; if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.rounds}`, bossFailed: true }); }
+              after(nextRound, 320);
+            });
+            ansRow.appendChild(btn);
+          });
+        };
+        nextRound();
+      } else if (game.id === 'refl_6') {
+        let r = 0, hits = 0, misses = 0, rts = [], cue = 'FLASH', activeCue = false, tCue = 0, tid = null;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;align-items:center;';
+        const pad = document.createElement('div');
+        pad.className = 'surface-card flex-center';
+        pad.style.cssText = 'width:170px;height:170px;border-radius:999px;font-size:16px;font-weight:800;';
+        pad.textContent = 'WAIT...';
+        wrap.appendChild(pad);
+        const row = document.createElement('div');
+        row.className = 'grid-3'; row.style.width = '100%';
+        const cues = ['HIGH', 'LOW', 'FLASH'];
+        cues.forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'tactile-btn font-num'; b.style.cssText = 'padding:15px 6px;font-size:13px;font-weight:800;';
+          b.textContent = c;
+          b.addEventListener('pointerdown', () => {
+            if (!isAlive()) return;
+            if (!activeCue) { misses++; sound.softMiss(); return; }
+            activeCue = false; clearTimeout(tid);
+            if (c === cue) { hits++; rts.push(performance.now() - tCue); sound.tap(hits); }
+            else { misses++; sound.softMiss(); if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.trials}`, bossFailed: true }); }
+            after(nextCue, 350);
+          });
+          row.appendChild(b);
+        });
+        wrap.appendChild(row); stage.appendChild(wrap);
+
+        const nextCue = () => {
+          if (!isAlive()) return;
+          if (r >= spec.trials) {
+            const { meanMs } = analyzePsychometricTelemetry(rts);
+            return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: meanMs ? Math.max(0, Math.min(1, (1100 - meanMs)/750)) : 0.7, reactionSamples: rts, primaryResult: `${hits}/${spec.trials}`, speedLabel: 'Cue Hits' });
+          }
+          r++; activeCue = false; hudStep.textContent = `${r}/${spec.trials}`;
+          pad.style.background = 'var(--bg-card)'; pad.style.borderColor = 'var(--border-soft)'; pad.textContent = 'LISTEN...';
+          after(() => {
+            if (!isAlive()) return;
+            cue = cues[Math.floor(Math.random() * cues.length)];
+            activeCue = true; tCue = performance.now();
+            if (cue === 'HIGH') { sound.play(880, 0.16, 'sine', 0.08); pad.textContent = '♪ HIGH'; }
+            else if (cue === 'LOW') { sound.play(260, 0.18, 'triangle', 0.08); pad.textContent = '♪ LOW'; }
+            else { pad.style.background = 'var(--accent)'; pad.style.color = '#FFF'; pad.textContent = 'FLASH!'; }
+            tid = after(() => { activeCue = false; misses++; pad.style.background = 'var(--bg-card)'; pad.style.color = 'var(--text-main)'; nextCue(); }, spec.windowMs);
+          }, 600 + Math.random() * 900);
+        };
+        nextCue();
+      } else if (game.id === 'refl_7') {
+        let r = 0, hits = 0, misses = 0, streakLoss = 0, precisionSum = 0, rts = [], spawnT = 0, aliveTarget = true, tid = null;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;';
+        wrap.appendChild(promptBar('Tap shrinking rings before they vanish • Center = max points'));
+        const arena = document.createElement('div');
+        arena.className = 'surface-card';
+        arena.style.cssText = 'width:100%;aspect-ratio:1/1;max-width:340px;border-radius:26px;position:relative;overflow:hidden;';
+        wrap.appendChild(arena); stage.appendChild(wrap);
+
+        const spawnOne = () => {
+          if (!isAlive()) return;
+          if (r >= spec.targets) {
+            const avgP = r ? precisionSum / r : 0;
+            const { meanMs } = analyzePsychometricTelemetry(rts);
+            return completeGame({ correctActions: hits, wrongActions: misses + streakLoss, accuracyOverride: Math.max(0, Math.min(100, (hits/Math.max(1,r))*70 + avgP*30)), speedEfficiency: meanMs ? Math.max(0, Math.min(1, (900 - meanMs)/600)) : 0.7, reactionSamples: rts, primaryResult: `${hits}/${spec.targets}`, speedLabel: 'Precision' });
+          }
+          r++; aliveTarget = true; hudStep.textContent = `${r}/${spec.targets}`;
+          arena.innerHTML = '';
+          const w = arena.clientWidth || 320, h = arena.clientHeight || 320;
+          const size = 96;
+          const x = 56 + Math.random() * Math.max(20, w - 112);
+          const y = 56 + Math.random() * Math.max(20, h - 112);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shape-circle accent-bg';
+          btn.style.cssText = `position:absolute;width:${size}px;height:${size}px;left:${(x - size/2).toFixed(1)}px;top:${(y - size/2).toFixed(1)}px;border:3px solid #FFF;cursor:pointer;transition:transform ${spec.shrinkMs}ms linear;transform:scale(1);`;
+          btn.addEventListener('pointerdown', e => {
+            if (!aliveTarget || !isAlive()) return;
+            aliveTarget = false; clearTimeout(tid);
+            const rc = btn.getBoundingClientRect();
+            const cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2;
+            const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+            const prec = Math.max(0.2, 1 - dist / Math.max(1, rc.width / 2));
+            precisionSum += prec; hits++; rts.push(performance.now() - spawnT); sound.tap(hits);
+            after(spawnOne, 220);
+          });
+          arena.appendChild(btn);
+          spawnT = performance.now();
+          requestAnimationFrame(() => { btn.style.transform = 'scale(0.18)'; });
+          tid = after(() => {
+            if (!aliveTarget) return;
+            aliveTarget = false; streakLoss++; sound.softMiss();
+            if (bossMode) return completeGame({ correctActions: hits, wrongActions: 1, speedEfficiency: 0, primaryResult: `${hits}/${spec.targets}`, bossFailed: true });
+            spawnOne();
+          }, spec.shrinkMs);
+        };
+        spawnOne();
+      } else if (game.id === 'memo_6') {
+        let r = 0, hits = 0, misses = 0, locked = true;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;align-items:center;';
+        const status = document.createElement('div');
+        status.className = 'surface-card'; status.style.cssText = 'width:100%;padding:14px;text-align:center;font-weight:800;';
+        status.textContent = 'Listen...';
+        wrap.appendChild(status);
+        const pad = document.createElement('div');
+        pad.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;';
+        const picked = [];
+        let seq = [];
+        const replayBtn = document.createElement('button');
+        replayBtn.className = 'tactile-btn'; replayBtn.style.cssText = 'padding:8px 14px;font-size:12px;font-weight:800;';
+        replayBtn.textContent = '♪ Replay Tones';
+        wrap.appendChild(replayBtn);
+        wrap.appendChild(pad); stage.appendChild(wrap);
+
+        const playSeq = () => {
+          locked = true; picked.length = 0; status.textContent = `Listening (${spec.len} digits)...`;
+          seq.forEach((d, i) => {
+            after(() => { sound.play(320 + d * 65, 0.22, 'sine', 0.08); }, i * 520);
+          });
+          after(() => {
+            locked = false;
+            status.innerHTML = spec.reverseMode ? 'Tap in <strong class="accent-text">REVERSE</strong> order' : 'Tap in <strong class="accent-text">FORWARD</strong> order';
+          }, seq.length * 520 + 250);
+        };
+        replayBtn.onclick = () => { if (!locked) playSeq(); };
+
+        for (let d = 0; d < 10; d++) {
+          const b = document.createElement('button');
+          b.className = 'tactile-btn font-num'; b.style.cssText = 'padding:14px 4px;font-size:17px;font-weight:800;'; b.textContent = d;
+          b.addEventListener('pointerdown', () => {
+            if (locked || !isAlive()) return;
+            picked.push(d); sound.play(320 + d * 65, 0.1, 'sine', 0.06);
+            const expectedSeq = spec.reverseMode ? [...seq].reverse() : seq;
+            const pos = picked.length - 1;
+            if (picked[pos] !== expectedSeq[pos]) {
+              misses++; locked = true; sound.softMiss();
+              status.textContent = `Expected ${expectedSeq.join(' ')}`;
+              if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.rounds}`, bossFailed: true });
+              r++; after(nextRound, 900);
+            } else if (picked.length === expectedSeq.length) {
+              hits++; locked = true; sound.celebrate(); status.textContent = 'Matched ✓';
+              r++; after(nextRound, 650);
+            }
+          });
+          pad.appendChild(b);
+        }
+        const nextRound = () => {
+          if (!isAlive()) return;
+          if (r >= spec.rounds) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: null, primaryResult: `${hits}/${spec.rounds}`, speedLabel: 'Sequences' });
+          hudStep.textContent = `${r+1}/${spec.rounds}`;
+          seq = Array.from({ length: spec.len }, () => Math.floor(Math.random() * 10));
+          playSeq();
+        };
+        nextRound();
+      } else if (game.id === 'memo_7') {
+        const words = ['Orbit','Prism','Cedar','Delta','Velvet','Cobalt','Ember','Quartz','Maple','Nova','Harbor','Echo'];
+        let r = 0, hits = 0, misses = 0;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;';
+        const box = document.createElement('div'); box.className = 'surface-card'; box.style.cssText = 'padding:16px;min-height:210px;';
+        const opts = document.createElement('div'); opts.className = 'grid-2';
+        wrap.appendChild(box); wrap.appendChild(opts); stage.appendChild(wrap);
+
+        const nextRound = () => {
+          if (!isAlive()) return;
+          if (r >= spec.rounds) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: null, primaryResult: `${hits}/${spec.rounds}`, speedLabel: 'Pairs Recalled' });
+          r++; hudStep.textContent = `${r}/${spec.rounds}`; opts.innerHTML = '';
+          const pool = [...words].sort(() => Math.random() - 0.5).slice(0, spec.pairs * 2);
+          const pairs = [];
+          for (let i = 0; i < spec.pairs; i++) pairs.push([pool[i*2], pool[i*2+1]]);
+          box.innerHTML = `<div class="accent-text" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:8px;">Memorize Pairs (5s)</div>` + pairs.map(p => `<div class="font-num" style="padding:5px 8px;border-radius:9px;background:var(--bg-subtle);margin-bottom:5px;font-size:12px;font-weight:700;">${p[0]}  ↔  ${p[1]}</div>`).join('');
+          after(() => {
+            if (!isAlive()) return;
+            const x = 4 + Math.floor(Math.random() * 9), y = 3 + Math.floor(Math.random() * 8), sum = x + y;
+            box.innerHTML = `<div style="text-align:center;padding:24px 8px;"><div class="text-mut" style="font-size:10px;font-weight:800;">DISTRACTOR SUM</div><div class="font-num accent-text" style="font-size:28px;font-weight:800;margin-top:8px;">${x} + ${y} = ?</div></div>`;
+            opts.innerHTML = [sum, sum+1, sum-1, sum+2].sort(() => Math.random() - 0.5).map(v => `<button class="tactile-btn font-num" style="padding:12px;font-weight:800;" data-v="${v}">${v}</button>`).join('');
+            opts.querySelectorAll('button').forEach(b => b.onclick = () => {
+              const target = pairs[Math.floor(Math.random() * pairs.length)];
+              box.innerHTML = `<div class="accent-text" style="font-size:11px;font-weight:800;margin-bottom:8px;">Which pair matches <span class="font-num">${target[0]}</span>?</div>`;
+              const choices = [target[1], ...words.filter(w => w !== target[1] && w !== target[0]).slice(0, 3)].sort(() => Math.random() - 0.5);
+              opts.innerHTML = '';
+              choices.forEach(ch => {
+                const cb = document.createElement('button'); cb.className = 'tactile-btn'; cb.style.cssText = 'padding:12px;font-weight:800;'; cb.textContent = ch;
+                cb.onclick = () => {
+                  if (ch === target[1]) { hits++; sound.tap(hits); }
+                  else { misses++; sound.softMiss(); if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.rounds}`, bossFailed: true }); }
+                  after(nextRound, 350);
+                };
+                opts.appendChild(cb);
+              });
+            });
+          }, 5000);
+        };
+        nextRound();
+      } else if (game.id === 'iq_5') {
+        let r = 0, hits = 0, misses = 0;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;';
+        const eqBox = document.createElement('div'); eqBox.className = 'surface-card'; eqBox.style.cssText = 'padding:16px;text-align:center;';
+        const opts = document.createElement('div'); opts.className = 'grid-2';
+        wrap.appendChild(eqBox); wrap.appendChild(opts); stage.appendChild(wrap);
+        const syms = ['●', '▲', '■'];
+        const nextRound = () => {
+          if (!isAlive()) return;
+          if (r >= spec.rounds) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: null, primaryResult: `${hits}/${spec.rounds}`, speedLabel: 'Scales Solved' });
+          r++; hudStep.textContent = `${r}/${spec.rounds}`;
+          const wDot = 2, wTri = 4, wSq = 8;
+          const ans = wSq;
+          eqBox.innerHTML = `<div class="accent-text" style="font-size:10px;font-weight:800;text-transform:uppercase;">Balance Scale</div>
+            <div class="font-num" style="font-size:16px;font-weight:800;margin-top:8px;">● + ● = ▲ &nbsp; (2+2=4)</div>
+            <div class="font-num" style="font-size:16px;font-weight:800;margin-top:4px;">▲ + ▲ = ■ &nbsp; (4+4=8)</div>
+            <div class="font-num accent-text" style="font-size:18px;font-weight:800;margin-top:10px;">■ = ? (value)</div>`;
+          const choices = [ans, ans + 2, ans - 2, ans + 4].sort(() => Math.random() - 0.5);
+          opts.innerHTML = '';
+          choices.forEach(v => {
+            const b = document.createElement('button'); b.className = 'tactile-btn font-num'; b.style.cssText = 'padding:14px;font-size:18px;font-weight:800;'; b.textContent = v;
+            b.onclick = () => {
+              if (v === ans) { hits++; sound.tap(hits); }
+              else { misses++; sound.softMiss(); if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.rounds}`, bossFailed: true }); }
+              after(nextRound, 320);
+            };
+            opts.appendChild(b);
+          });
+        };
+        nextRound();
+      } else if (game.id === 'iq_6') {
+        let r = 0, hits = 0, misses = 0;
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;';
+        const netBox = document.createElement('div'); netBox.className = 'surface-card'; netBox.style.cssText = 'padding:14px;display:flex;flex-direction:column;align-items:center;';
+        const opts = document.createElement('div'); opts.className = 'grid-2';
+        wrap.appendChild(netBox); wrap.appendChild(opts); stage.appendChild(wrap);
+        const faces = ['★', '▲', '●', '◆', '✚', '■'];
+        const nextRound = () => {
+          if (!isAlive()) return;
+          if (r >= spec.rounds) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: null, primaryResult: `${hits}/${spec.rounds}`, speedLabel: 'Nets Folded' });
+          r++; hudStep.textContent = `${r}/${spec.rounds}`;
+          const pool = [...faces].sort(() => Math.random() - 0.5);
+          const top = pool[0], mid = pool[1], bot = pool[2], left = pool[3], right = pool[4], back = pool[5];
+          netBox.innerHTML = `<div class="accent-text" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:8px;">2D Cross Net</div>
+            <div style="display:grid;grid-template-columns:repeat(3,46px);gap:4px;font-weight:800;">
+              <div></div><div class="iq-cell font-num">${top}</div><div></div>
+              <div class="iq-cell font-num">${left}</div><div class="iq-cell font-num" style="border-color:var(--accent);">${mid}</div><div class="iq-cell font-num">${right}</div>
+              <div></div><div class="iq-cell font-num">${bot}</div><div></div>
+              <div></div><div class="iq-cell font-num">${back}</div><div></div>
+            </div>`;
+          const rightAns = `${mid} · ${top} · ${right}`;
+          const wrongs = [`${mid} · ${bot} · ${top}`, `${mid} · ${back} · ${left}`, `${top} · ${bot} · ${right}`];
+          const choices = [rightAns, ...wrongs].sort(() => Math.random() - 0.5);
+          opts.innerHTML = '';
+          choices.forEach(ch => {
+            const b = document.createElement('button'); b.className = 'tactile-btn font-num'; b.style.cssText = 'padding:12px 6px;font-size:12px;font-weight:800;'; b.textContent = ch;
+            b.onclick = () => {
+              if (ch === rightAns) { hits++; sound.tap(hits); }
+              else { misses++; sound.softMiss(); if (bossMode) return completeGame({ correctActions: hits, wrongActions: misses, speedEfficiency: 0, primaryResult: `${hits}/${spec.rounds}`, bossFailed: true }); }
+              after(nextRound, 320);
+            };
+            opts.appendChild(b);
+          });
+        };
+        nextRound();
       }
     }
 
@@ -7327,7 +7900,7 @@
     /* =========================================================================
        v6 · NEW MEMORY GAMES: 6. Block Rotation  &  7. Echo Tones
        ========================================================================= */
-    GAMES.push({
+    [{
       id: 'memo_6', section: 'memory', num: 6, timedGhost: false,
       title: 'Block Rotation',
       desc: 'Match a 3D block to its rotated twin. Shapes grow more complex every stage.',
@@ -7341,7 +7914,7 @@
       steps: ['Watch and listen to the pattern.', 'Repeat it in the same order. Every round adds one more tone.'],
       diagram: `<div style="display:flex;align-items:center;gap:5px;"><span style="width:14px;height:14px;border-radius:5px;background:#EF4444;"></span><span style="width:14px;height:14px;border-radius:5px;background:#3B82F6;"></span><span style="width:14px;height:14px;border-radius:5px;background:#10B981;"></span><span style="font-size:14px;">🔊</span></div>`,
       benefits: ['Trains auditory-visual sequence memory.', 'Builds working-memory span and focus as tempo rises.']
-    });
+    }].forEach(g => { const k = GAMES.findIndex(x => x.id === g.id); if (k >= 0) GAMES[k] = g; else GAMES.push(g); });
 
     document.head.insertAdjacentHTML('beforeend', `<style>
       .echo-pad{border:none;border-radius:22px;aspect-ratio:1;font-size:26px;font-weight:800;color:rgba(255,255,255,.9);cursor:pointer;opacity:.4;font-family:inherit;transition:opacity .08s,transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .14s}
@@ -9753,7 +10326,7 @@
     ];
 
     V17_NEW_GAMES.forEach(g => {
-      if (!GAMES.some(x => x.id === g.id)) GAMES.push(g);
+      { const k = GAMES.findIndex(x => x.id === g.id); if (k >= 0) Object.assign(GAMES[k], g); else GAMES.push(g); }
       if (!(g.id in defaultState.maxStageUnlocked)) defaultState.maxStageUnlocked[g.id] = 0;
       if (!(g.id in state.maxStageUnlocked)) state.maxStageUnlocked[g.id] = 0;
     });
@@ -10796,7 +11369,6 @@
     Object.assign(V18_DICT, {"Brain Score": ["Puntaje cerebral", "ब्रेन स्कोर", "نقاط الدماغ", "Pontuação cerebral", "Score cérébral", "Gehirn-Score", "脑力总分", "脳スコア", "두뇌 점수", "Балл мозга", "Skor Otak", "Beyin Puanı"], "Overview": ["Resumen", "अवलोकन", "نظرة عامة", "Resumo", "Aperçu", "Übersicht", "概览", "概要", "개요", "Обзор", "Ringkasan", "Özet"], "Progress": ["Progreso", "प्रगति", "التقدم", "Progresso", "Progrès", "Fortschritt", "进度", "進捗", "진행도", "Прогресс", "Progres", "İlerleme"], "History": ["Historial", "इतिहास", "السجل", "Histórico", "Historique", "Verlauf", "历史", "履歴", "기록", "История", "Riwayat", "Geçmiş"], "Streak": ["Racha", "स्ट्रीक", "السلسلة", "Sequência", "Série", "Serie", "连胜", "連続", "연속", "Серия", "Rekor", "Seri"], "Starting": ["Iniciando", "शुरुआत", "البداية", "Iniciando", "Début", "Start", "起步", "開始", "시작", "Старт", "Mulai", "Başlangıç"], "Improving ↑": ["Mejorando ↑", "सुधार ↑", "تحسن ↑", "Melhorando ↑", "En hausse ↑", "Steigend ↑", "进步中 ↑", "向上中 ↑", "향상 중 ↑", "Рост ↑", "Meningkat ↑", "Gelişiyor ↑"], "Steady": ["Estable", "स्थिर", "ثابت", "Estável", "Stable", "Stabil", "稳定", "安定", "안정적", "Стабильно", "Stabil", "Kararlı"], "Your 3 Brain Skills": ["Tus 3 habilidades cerebrales", "आपके 3 मस्तिष्क कौशल", "مهاراتك العقلية الثلاث", "Suas 3 habilidades cerebrais", "Vos 3 compétences cérébrales", "Deine 3 Gehirn-Fähigkeiten", "你的三大脑力", "3つの脳スキル", "나의 3가지 두뇌 능력", "Ваши 3 навыка мозга", "3 Kemampuan Otak Anda", "3 Beyin Becerin"], "Tap any skill to train it right away": ["Toca cualquier habilidad para entrenarla", "अभ्यास के लिए किसी भी कौशल पर टैप करें", "اضغط أي مهارة للتدرب عليها فورًا", "Toque em uma habilidade para treinar", "Touchez une compétence pour la travailler", "Tippe eine Fähigkeit zum Trainieren an", "点击任意能力立即开始训练", "スキルをタップしてすぐトレーニング", "원하는 능력을 탭해 바로 훈련하세요", "Нажмите на навык, чтобы тренировать его", "Ketuk kemampuan untuk langsung berlatih", "Hemen çalışmak için bir beceriye dokun"], "Not played yet": ["Sin jugar aún", "अभी नहीं खेला", "لم يُلعب بعد", "Ainda não jogado", "Pas encore joué", "Noch nicht gespielt", "尚未游玩", "未プレイ", "아직 플레이 안 함", "Еще не играли", "Belum dimainkan", "Henüz oynanmadı"], "Needs Practice": ["Necesita práctica", "अभ्यास की ज़रूरत", "يحتاج تدريبًا", "Precisa praticar", "À pratiquer", "Übung nötig", "需要练习", "練習が必要", "연습 필요", "Нужна практика", "Perlu Latihan", "Pratik Gerekli"], "Good": ["Bueno", "अच्छा", "جيد", "Bom", "Bon", "Gut", "良好", "良い", "좋음", "Хорошо", "Baik", "İyi"], "Focus Next": ["Enfócate ahora", "अगला लक्ष्य", "ركّز تاليًا", "Foque agora", "À travailler", "Als Nächstes", "下一步重点", "次の目標", "다음 집중", "Следующий фокус", "Fokus Berikutnya", "Sıradaki Odak"], "Practice Now →": ["Practicar ahora →", "अभी अभ्यास करें →", "تدرّب الآن →", "Praticar agora →", "S'entraîner →", "Jetzt üben →", "立即练习 →", "今すぐ練習 →", "지금 연습 →", "Тренировать →", "Latih Sekarang →", "Şimdi Çalış →"], "Strongest Game": ["Juego más fuerte", "सबसे मज़बूत खेल", "أقوى لعبة", "Jogo mais forte", "Meilleur jeu", "Stärkstes Spiel", "最强项目", "得意なゲーム", "가장 강한 게임", "Сильнейшая игра", "Game Terkuat", "En Güçlü Oyun"], "Performance Breakdown": ["Desglose de rendimiento", "प्रदर्शन विवरण", "تفاصيل الأداء", "Detalhes de desempenho", "Détail des performances", "Leistungsübersicht", "表现详解", "パフォーマンス詳細", "성과 요약", "Детали результатов", "Rincian Performa", "Performans Özeti"], "How often you tap right": ["Con qué frecuencia aciertas", "आप कितनी बार सही टैप करते हैं", "مدى دقة اختياراتك", "Com que frequência você acerta", "Votre taux de bonnes réponses", "Wie oft du richtig tippst", "你的点击正确率", "正しくタップできた割合", "정확하게 탭한 비율", "Как часто вы отвечаете верно", "Seberapa sering Anda mengetuk benar", "Ne sıklıkla doğru dokunduğun"], "How fast you respond": ["Qué tan rápido respondes", "आप कितनी तेज़ी से प्रतिक्रिया देते हैं", "مدى سرعة استجابتك", "Quão rápido você responde", "Votre vitesse de réponse", "Wie schnell du reagierst", "你的平均反应速度", "反応の速さ", "반응하는 속도", "Как быстро вы реагируете", "Seberapa cepat Anda merespons", "Ne kadar hızlı tepki verdiğin"], "How steady you stay to the end": ["Qué tan constante te mantienes", "आप अंत तक कितने स्थिर रहते हैं", "مدى ثبات تركيزك حتى النهاية", "Quão constante você permanece", "Votre régularité jusqu'au bout", "Wie konstant du bis zum Ende bleibst", "你保持节奏稳定的程度", "最後まで安定して集中できた度合い", "끝까지 집중을 유지하는 정도", "Насколько ровно вы держите темп", "Seberapa stabil fokus Anda hingga akhir", "Sona kadar ne kadar kararlı kaldığın"], "Reaction Speed": ["Velocidad de reacción", "प्रतिक्रिया गति", "سرعة الاستجابة", "Velocidade de reação", "Vitesse de réaction", "Reaktionszeit", "反应速度", "反応速度", "반응 속도", "Скорость реакции", "Kecepatan Reaksi", "Tepki Hızı"], "Focus Consistency": ["Constancia de enfoque", "फोकस निरंतरता", "ثبات التركيز", "Consistência de foco", "Régularité du focus", "Fokus-Konstanz", "专注稳定性", "集中の安定度", "집중 일관성", "Стабильность фокуса", "Konsistensi Fokus", "Odak Tutarlılığı"], "Last 10 Games": ["Últimas 10 partidas", "पिछले 10 खेल", "آخر 10 ألعاب", "Últimos 10 jogos", "10 dernières parties", "Letzte 10 Spiele", "最近10局表现", "直近10回のスコア", "최근 10게임", "Последние 10 игр", "10 Game Terakhir", "Son 10 Oyun"], "850+ Excellent": ["850+ Excelente", "850+ उत्कृष्ट", "850+ ممتاز", "850+ Excelente", "850+ Excellent", "850+ Exzellent", "850+ 卓越", "850+ 最高", "850+ 탁월", "850+ Отлично", "850+ Hebat", "850+ Mükemmel"], "520+ Pass": ["520+ Aprobado", "520+ पास", "520+ نجاح", "520+ Passou", "520+ Réussi", "520+ Bestanden", "520+ 过关", "520+ 合格", "520+ 통과", "520+ Пройдено", "520+ Lulus", "520+ Geçti"], "Practice": ["Práctica", "अभ्यास", "تدريب", "Prática", "Entraînement", "Üben", "练习中", "練習", "연습", "Практика", "Latihan", "Pratik"], "14-Day Training Habit": ["Hábito de 14 días", "14-दिवसीय अभ्यास आदत", "عادة التدريب لـ 14 يومًا", "Hábito de 14 dias", "Habitude sur 14 jours", "14-Tage-Gewohnheit", "14天训练习惯", "14日間の学習習慣", "14일 훈련 습관", "Привычка за 14 дней", "Kebiasaan Latihan 14 Hari", "14 Günlük Alışkanlık"], "Tap any day to see how many drills you did": ["Toca un día para ver cuántos ejercicios hiciste", "उस दिन के अभ्यास देखने के लिए किसी दिन पर टैप करें", "اضغط أي يوم لمعرفة عدد تمارينك", "Toque um dia para ver quantos treinos fez", "Touchez un jour pour voir vos exercices", "Tippe einen Tag für Details an", "点击任意一天查看当天完成次数", "日付をタップして完了数を確認", "날짜를 탭해 완료한 훈련 수를 보세요", "Нажмите день, чтобы увидеть число игр", "Ketuk hari untuk melihat jumlah latihan", "Kaç egzersiz yaptığını görmek için güne dokun"], "Play a game": ["Juega una partida", "एक खेल खेलें", "العب لعبة", "Jogue uma partida", "Jouez une partie", "Spiele eine Runde", "开始一局游戏", "ゲームをプレイ", "게임을 해보세요", "Сыграйте игру", "Mainkan game", "Bir oyun oyna"], "Your top game shows up here": ["Tu mejor juego aparecerá aquí", "आपका सबसे अच्छा खेल यहाँ दिखेगा", "ستظهر أفضل ألعابك هنا", "Seu melhor jogo aparece aqui", "Votre meilleur jeu s'affiche ici", "Dein bestes Spiel erscheint hier", "你表现最好的项目会显示在这里", "一番得意なゲームが表示されます", "가장 잘한 게임이 여기에 표시됩니다", "Здесь появится ваша лучшая игра", "Game terbaik Anda muncul di sini", "En iyi oyunun burada görünür"], "Your best opportunity to improve": ["Tu mejor oportunidad para mejorar", "सुधार करने का सबसे अच्छा अवसर", "أفضل فرصة للتطور", "Sua melhor chance de evoluir", "Votre meilleure marge de progrès", "Deine beste Chance auf Fortschritt", "最具提升空间的项目", "最も伸びしろのある項目", "가장 성장하기 좋은 영역", "Лучший шанс вырасти", "Peluang terbaik untuk berkembang", "Gelişmek için en iyi fırsat"]});
 
     let insActiveTab = 'overview';
-    let insHistFilter = 'all';
     let insSelectedBarIdx = -1;
 
     document.querySelectorAll('.ins-seg-btn').forEach(btn => {
@@ -10814,16 +11386,6 @@
             pane.classList.add('hidden-layer');
           }
         });
-        renderInsights();
-        walkTx(document.getElementById('view-insights'));
-      });
-    });
-
-    document.querySelectorAll('#ins-hist-filters .audit-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sound.tap();
-        insHistFilter = btn.dataset.sec;
-        document.querySelectorAll('#ins-hist-filters .audit-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
         renderInsights();
         walkTx(document.getElementById('view-insights'));
       });
@@ -11117,36 +11679,6 @@
         });
       }
 
-      // --- 4. TAB 3: HISTORY ---
-      const histList = document.getElementById('ins-hist-list');
-      const histCount = document.getElementById('ins-hist-count');
-      const filtered = insHistFilter === 'all' ? hist : hist.filter(h => h.section === insHistFilter);
-      if (histCount) histCount.textContent = `${filtered.length} Runs`;
-      if (histList) {
-        const recent = [...filtered].reverse().slice(0, 15);
-        if (recent.length) {
-          histList.innerHTML = recent.map(item => {
-            const gObj = GAMES.find(g => g.id === item.gameId);
-            const gr = getQualitativeGrade(item.scorePts, item.accuracyPct, item.stage || 1, item.bossFailed);
-            return `
-              <div class="flex-between" style="padding:10px 12px;border-radius:13px;background:var(--bg-subtle);font-size:12px;">
-                <div style="min-width:0;padding-right:8px;">
-                  <div style="font-weight:800;">
-                    ${gObj ? gObj.title : item.gameId} <span class="accent-text font-num">Stg ${item.stage || 1}</span>
-                  </div>
-                  <div class="font-num text-sub" style="font-size:10px;margin-top:2px;">${item.accuracyPct.toFixed(0)}% Acc${item.reactionMs ? ` • ${(item.reactionMs/1000).toFixed(2)}s` : ''}</div>
-                </div>
-                <div style="text-align:right;flex-shrink:0;">
-                  <div class="font-num" style="font-size:12px;font-weight:800;">${item.scorePts} PTS</div>
-                  <span style="font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;background:${gr.bg};color:${gr.color};">${gr.shortLabel}</span>
-                </div>
-              </div>
-            `;
-          }).join('');
-        } else {
-          histList.innerHTML = `<div class="text-mut" style="font-size:11.5px;text-align:center;padding:18px;">No sessions in this category yet.</div>`;
-        }
-      }
     };
 
     /* =========================================================================
@@ -11243,7 +11775,7 @@
     ];
 
     V20_IQ_GAMES.forEach((g, idx) => {
-      if (!GAMES.some(x => x.id === g.id)) GAMES.push(g);
+      { const k = GAMES.findIndex(x => x.id === g.id); if (k >= 0) Object.assign(GAMES[k], g); else GAMES.push(g); }
       const defUnlock = idx === 0 ? 1 : 0;
       if (!(g.id in defaultState.maxStageUnlocked)) defaultState.maxStageUnlocked[g.id] = defUnlock;
       if (!(g.id in state.maxStageUnlocked)) state.maxStageUnlocked[g.id] = defUnlock;
@@ -11464,7 +11996,7 @@
             }
           }
           const ans = cells[8];
-          const keyOf = t => `${t.shape}-${t.color}-${t.fill}-${t.rot}-${t.count}-${t.dots}`;
+          const keyOf = t => `${t.shape}-${t.color}-${t.fill}-${t.shape === 4 ? t.rot : 0}-${t.count}-${t.dots}`;
           const used = new Set([keyOf(ans)]);
           const opts = [{ tile: ans, ok: true }];
           let guard = 0;
@@ -11823,12 +12355,13 @@
           const C = { shape: useArrow ? 4 : (A.shape + 1) % 4, color: (A.color + 2) % 5, fill: A.fill === 1 ? 0 : 1, rot: useArrow ? (A.rot + 180) % 360 : 0, count: A.count === 1 ? 2 : 1, dots: 0 };
           const D = apply(C);
 
-          const keyOf = t => `${t.shape}-${t.color}-${t.fill}-${t.rot}-${t.count}`;
+          const keyOf = t => `${t.shape}-${t.color}-${t.fill}-${t.shape === 4 ? t.rot : 0}-${t.count}`;
           const used = new Set([keyOf(D)]);
           const opts = [{ tile: D, ok: true }];
           let guard = 0;
           while (opts.length < 4 && guard++ < 60) {
-            const alt = ops[Math.floor(Math.random() * ops.length)](D);
+            const _validOps = (D.shape === 4) ? ops : [ops[0], ops[2], ops[3]];
+            const alt = _validOps[Math.floor(Math.random() * _validOps.length)](D);
             const k = keyOf(alt);
             if (!used.has(k)) { used.add(k); opts.push({ tile: alt, ok: false }); }
           }
@@ -13836,12 +14369,16 @@
 
       sound.init = function () {
         try {
+          if (this.ctx && this.ctx.state === 'closed') { this.ctx = null; this._unlocked = false; }
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
+          // iOS: let Web Audio play even when the ringer switch is on silent
+          try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+          // 'suspended' (autoplay policy) and 'interrupted' (iOS after calls / app switch) both need a resume
+          if (this.ctx && this.ctx.state !== 'running') {
+            const rp = this.ctx.resume(); if (rp && rp.catch) rp.catch(() => {});
           }
           // Play a 1-sample silent buffer once to unlock iOS/Android WebView audio hardware
           if (this.ctx && !this._unlocked) {
@@ -13893,6 +14430,11 @@
       ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
         document.addEventListener(ev, () => sound.init(), { passive: true });
       });
+      // Coming back to the app (tab switch, phone call, lock screen): wake the audio engine again
+      const wake = () => { try { if (!document.hidden && sound.ctx && sound.ctx.state !== 'running') { const p = sound.ctx.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} };
+      document.addEventListener('visibilitychange', wake);
+      window.addEventListener('pageshow', wake);
+      window.addEventListener('focus', wake);
     })();
 
     // 2. Crystal-Clear Plain-English Guidance Manuals for ALL 32 Games
@@ -14048,14 +14590,14 @@
         tip: 'For large numbers, look ONLY at the very last digit on the right.'
       },
       refl_7: {
-        goal: 'Tap the direction the arrow POINTS — ignore which way it is sliding across the screen.',
+        goal: 'Tap the direction the arrow is MOVING — ignore which way the arrowhead points.',
         steps: [
-          'An arrow glides across the box (for example, moving from left to right).',
-          'Ignore its movement direction and look ONLY at where the arrowhead points.',
-          'Tap the matching arrow button (or press Arrow keys on desktop).'
+          'An arrow glides across the box while pointing in a different direction (for example, sliding left to right but pointing up).',
+          'Ignore where the arrowhead points and watch only which way it is MOVING.',
+          'Tap the matching arrow button.'
         ],
-        example: 'An arrow pointing UP (↑) slides toward the LEFT → Tap ↑ (Up).',
-        tip: 'Lock your eyes on the tip of the arrow rather than following its sliding motion.'
+        example: 'An arrow pointing UP (↑) slides toward the LEFT → Tap ← (Left).',
+        tip: 'Follow the sliding motion with your eyes and ignore the tip of the arrow.'
       },
       refl_8: {
         goal: 'Check if the math equation shown is TRUE or FALSE as fast as you can.',
@@ -14863,7 +15405,6 @@
     try {
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
         var result = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
-        try { if (window.FocusLabCloud && window.FocusLabCloud.bridgeSignIn) window.FocusLabCloud.bridgeSignIn(result); } catch (e) {}
         if (result && result.user) {
           try {
             if (result.user.email) _flSwitchAccountData(result.user.email);
@@ -14871,9 +15412,21 @@
             localStorage.removeItem('fl_skipped_login');
             if (result.user.email) localStorage.setItem('fl_user_email', result.user.email);
             if (result.user.displayName) localStorage.setItem('fl_user_name', result.user.displayName);
+            if (result.user.uid) localStorage.setItem('fl_user_uid', result.user.uid);
           } catch (e) {}
+          try { if (window.FocusLabCloud && window.FocusLabCloud.bridgeSignIn) await window.FocusLabCloud.bridgeSignIn(result); } catch (e) {}
           hideLoginPage();
           updateFLAccountSettingsUI();
+          // Run first-time setup (Name, Age, Gender & Coach Goal) if this account is brand new
+          setTimeout(function () {
+            try {
+              if (typeof isProfileComplete === 'function' && !isProfileComplete() && typeof openProfileSetup === 'function') {
+                openProfileSetup(false);
+              } else if (window.state && !window.state.onboarded && typeof openCoachModal === 'function') {
+                openCoachModal();
+              }
+            } catch (e) {}
+          }, 320);
           if (fromSettings) {
             if (typeof sound !== 'undefined' && sound.celebrate) sound.celebrate();
             await flAlert('Account Connected', 'Your Google account is now linked and your FocusLab progress is safe.', 'success');
@@ -14980,9 +15533,14 @@
         localStorage.removeItem('fl_user_name');
         localStorage.removeItem('fl_user_uid');
         localStorage.removeItem('fl_guest_data');
-        localStorage.removeItem(STORAGE_KEY);   // wipe the active save so nobody inherits this account's data
-        // Clear active session view to a fresh Guest state so the next account never inherits this user's data
-        _flApplyStateObject(null);
+        localStorage.removeItem(STORAGE_KEY);   // wipe active save so next user/guest starts clean
+        if (typeof defaultState !== 'undefined') {
+          state = JSON.parse(JSON.stringify(defaultState));
+        }
+        if (typeof syncHeaderMetricsNow === 'function') syncHeaderMetricsNow();
+        if (typeof renderToday === 'function') { try { renderToday(); } catch (e) {} }
+        if (typeof renderHub === 'function') { try { renderHub(); } catch (e) {} }
+        if (typeof renderSettings === 'function') { try { renderSettings(); } catch (e) {} }
       } catch (e) {}
       updateFLAccountSettingsUI();
       var loginPage = document.getElementById('fl-login-page');
@@ -15667,7 +16225,7 @@
 
   /* ---------- Overlay + runner ---------- */
   function ov() { let o = $('#flx'); if (!o) { o = document.createElement('div'); o.id = 'flx'; o.className = 'modal-overlay'; o.style.zIndex = 120; o.innerHTML = '<div class="fx-sheet surface-card"><div id="flx-b"></div></div>'; document.body.appendChild(o); } return $('#flx-b'); }
-  function close() { const o = $('#flx'); if (o) o.remove(); try { renderToday(); } catch (e) {} }
+  function close() { const o = $('#flx'); if (o) o.remove(); try { renderToday(); } catch (e) {} try { hdrSync(); logs(); } catch (e) {} }
   function runSet(names, seed, onEnd) {
     const r = rngOf(seed), res = []; let i = 0;
     const step = () => { const b = ov(); if (i >= names.length) return onEnd(res);
@@ -15755,7 +16313,9 @@
       <div style="display:flex;flex-direction:column;gap:6px">${list.length ? list.map((e, i) => `<div class="fx-row ${e.me ? 'me' : ''}"><span style="width:24px">${medal[i] || i + 1}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.n)}</span><span class="font-num">${e.s}</span></div>`).join('') : '<div class="text-sub fx-c" style="padding:14px">No scores yet. Play today\'s challenge!</div>'}</div>
       <p class="text-sub" style="font-size:10px;margin:8px 0 0">Scores live on this device. Share your code so friends can add you; add theirs below.</p>
       ${mine ? btn('fx-sh', 'Share my score', 1) : btn('fx-pl', 'Play today\'s challenge', 1)}
-      <div style="display:flex;gap:6px;margin-top:8px"><input id="fx-in" placeholder="Paste a friend's code" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--border-soft);background:var(--bg-subtle);color:var(--text-main);font-size:12px"><button id="fx-add" class="pill-btn" style="padding:0 14px;font-weight:800;font-size:12px">Add</button></div>`;
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="fx-in" placeholder="${esc(trS("Paste a friend's code"))}" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--border-soft);background:var(--bg-subtle);color:var(--text-main);font-size:12px"><button id="fx-add" class="pill-btn" style="padding:0 14px;font-weight:800;font-size:12px">Add</button></div>
+      ${window.FocusLabSocial ? btn('fx-gl', '🌍 Global leaderboard') : ''}`;
+    if ($('#fx-gl')) $('#fx-gl').onclick = () => { const o = $('#flx'); if (o) o.remove(); try { window.FocusLabSocial.openLB(); } catch (e) { toast('Global board is unavailable right now'); } };
     $('#fx-x').onclick = close; document.querySelectorAll('.fx-tab').forEach(b => b.onclick = () => board(b.dataset.t));
     if ($('#fx-pl')) $('#fx-pl').onclick = dailyStart;
     if ($('#fx-sh')) $('#fx-sh').onclick = () => { const t = `FocusLab Daily ${d}: ${mine.s}/1000. Beat me! ${code(myName(), d, mine.s)}`; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Score copied. Paste it to a friend')); };
@@ -15792,33 +16352,217 @@
   function checkBadges() {
     if (busy) return; busy = 1;
     try { const x = X(), got = []; B.forEach(b => { if (!x.badges[b[0]] && b[4](state)) { x.badges[b[0]] = Date.now(); got.push(b); } });
-      if (got.length) { _ss(); toast(got.length > 2 ? `🏅 ${got.length} badges unlocked!` : got.map(b => `🏅 ${b[1]} ${b[2]}`).join('  ')); } } catch (e) { console.error(e); } finally { busy = 0; }
+      if (got.length) { _ss(); hdrSync(); toast(got.length > 2 ? `🏅 ${got.length} badges unlocked!` : got.map(b => `🏅 ${b[1]} ${b[2]}`).join('  ')); } } catch (e) { console.error(e); } finally { busy = 0; }
   }
   function badgesView() {
     const x = X();
     ov().innerHTML = `<div class="flex-between"><h2 style="font-size:19px;font-weight:800;margin:0">Badges <span class="text-sub font-num" style="font-size:13px">${Object.keys(x.badges).length}/${B.length}</span></h2><button id="fx-x" class="pill-btn" style="padding:5px 11px;font-size:11px;font-weight:800">Close</button></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${B.map(b => `<div class="fx-bd t-${TIER[b[0]]} ${x.badges[b[0]] ? (x.seen && x.seen[b[0]] ? '' : 'new') : 'off'}" data-t="${TIER[b[0]]}"><span>${b[1]}</span><b>${b[2]}</b><span class="text-sub" style="font-size:9px;font-weight:600">${b[3]}</span></div>`).join('')}</div>`;
-    $('#fx-x').onclick = close; x.seen = x.seen || {}; Object.keys(x.badges).forEach(k => x.seen[k] = 1); _ss();
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${B.map(b => `<div class="fx-bd t-${TIER[b[0]]} ${x.badges[b[0]] ? (x.seen && x.seen[b[0]] ? '' : 'new') : 'off'}" data-t="${trS(TN[TIER[b[0]]])}"><span>${b[1]}</span><b>${b[2]}</b><span class="text-sub" style="font-size:9px;font-weight:600">${b[3]}</span></div>`).join('')}</div>`;
+    $('#fx-x').onclick = close; x.seen = x.seen || {}; Object.keys(x.badges).forEach(k => x.seen[k] = 1); _ss(); hdrSync();
   }
   const _ss = saveState;
   saveState = function () { const r = _ss.apply(this, arguments); checkBadges(); return r; };
 
-  /* ---------- Today screen cards ---------- */
+  /* ---------- Today screen cards (Daily challenge + Badges now live in the History tab and the header icons) ---------- */
   function cards() {
     const el = $('#view-today'); if (!el) return;
-    const x = X(), d = todayStr(), mine = x.runs.find(q => q.d === d), bd = x.brain, nb = Object.keys(x.badges).length, top = entries('today'), rank = mine ? top.findIndex(e => e.me) + 1 : 0;
+    const x = X(), bd = x.brain;
     el.insertAdjacentHTML('beforeend', `
-      <div class="surface-card card-interactive" id="fx-c-brain" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="min-width:0"><span class="accent-text fx-k">Brain age</span><div style="font-size:13.5px;font-weight:800">${bd ? `${bd.age} years${bd.ca ? ` · you are ${bd.ca}` : ''}` : 'Take the 2-min baseline test'}</div></div><span class="accent-text" style="font-weight:800;font-size:11px">${bd ? 'Retest →' : 'Start →'}</span></div>
-      <div class="surface-card card-interactive" id="fx-c-daily" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="min-width:0"><span class="accent-text fx-k">Daily challenge</span><div style="font-size:13.5px;font-weight:800">${mine ? `${mine.s}/1000 · rank #${rank} today` : 'Same puzzles for everyone, one ranked try'}</div></div><span class="accent-text" style="font-weight:800;font-size:11px">${mine ? 'Board →' : 'Play →'}</span></div>
-      <div class="surface-card card-interactive" id="fx-c-badges" style="padding:13px 14px"><div class="flex-between"><span class="accent-text fx-k">Badges</span><span class="text-sub font-num" style="font-size:11px;font-weight:800">${nb}/${B.length}</span></div><div style="font-size:20px;margin-top:5px;letter-spacing:3px;overflow:hidden;white-space:nowrap">${nb ? B.filter(b => x.badges[b[0]]).map(b => b[1]).join('') : '<span class="text-sub" style="font-size:12px;letter-spacing:0;font-weight:700">Clear drills to earn your first badge</span>'}</div></div>`);
+      <div class="surface-card card-interactive" id="fx-c-brain" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="min-width:0"><span class="accent-text fx-k">Brain age</span><div style="font-size:13.5px;font-weight:800">${bd ? `${bd.age} years${bd.ca ? ` · you are ${bd.ca}` : ''}` : 'Take the 2-min baseline test'}</div></div><span class="accent-text" style="font-weight:800;font-size:11px">${bd ? 'Retest →' : 'Start →'}</span></div>`);
     $('#fx-c-brain').onclick = () => { tap(); baselineIntro(); };
-    $('#fx-c-daily').onclick = () => { tap(); mine ? board('today') : dailyStart(); };
-    $('#fx-c-badges').onclick = () => { tap(); badgesView(); };
     if (!bd && !x.asked && state.onboarded) setTimeout(() => { const busyUI = $('#fl-splash') || [...document.querySelectorAll('.modal-overlay')].some(m => !m.classList.contains('hidden-layer') && getComputedStyle(m).display !== 'none'); if (!busyUI && !X().asked && !X().brain) baselineIntro(); }, 1800);
   }
   const _rt = renderToday;
   renderToday = function () { const r = _rt.apply(this, arguments); try { cards(); } catch (e) { console.error(e); } return r; };
   try { checkBadges(); } catch (e) {}
+
+  /* ---------- Header icons: make Board + Badges work from every tab ---------- */
+  window.flOpenBadges = () => { tap(); badgesView(); };
+  window.flOpenGlobalLB = () => {
+    tap();
+    const G = window.FocusLabSocial;
+    if (G && G.openLB && state.cloudUsername) { try { return G.openLB(); } catch (e) {} }
+    board('today');
+  };
+  function hdrSync() {
+    const b = $('#hdr-badges-btn'); if (!b) return;
+    const x = X(), seen = x.seen || {};
+    b.classList.toggle('has-new', Object.keys(x.badges).some(k => !seen[k]));
+  }
+  hdrSync(); setTimeout(hdrSync, 600);
+
+  /* ---------- 4. History tab = training log: achievements, leaderboard, redesigned session log ---------- */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#hdr-badges-btn,#hdr-lb-btn{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hdr-badges-btn:active,#hdr-lb-btn:active{transform:scale(.94)}
+#hdr-badges-btn.has-new::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-card)}
+#fx-logs{display:flex;flex-direction:column;gap:11px}
+.fxl-card{padding:15px}
+.fxl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.fxl-h h4{font-size:14px;font-weight:800;margin:0}
+.fxl-sub{font-size:10.5px;color:var(--text-sub);font-weight:600;margin:2px 0 0}
+.fxl-chip{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.fxl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fxl-stat{padding:11px 4px 9px;border-radius:14px;background:var(--bg-subtle);text-align:center;min-width:0}
+.fxl-stat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.fxl-stat span{display:block;margin-top:3px;font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-sub)}
+.fxl-prog{height:8px;border-radius:99px;background:var(--bg-subtle);overflow:hidden}
+.fxl-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B45309,#F59E0B);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.fxl-tiers{display:flex;gap:6px;margin:10px 0 6px}
+.fxl-tier{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 4px;border-radius:11px;background:var(--bg-subtle);font-size:10.5px;font-weight:800}
+.fxl-tier i{width:9px;height:9px;border-radius:50%;background:var(--tc);flex-shrink:0}
+.fxl-t-bronze{--tc:#B45309}.fxl-t-silver{--tc:#94A3B8}.fxl-t-gold{--tc:#F59E0B}
+.fxl-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 3px 10px;margin:0 -3px;scrollbar-width:none;scroll-snap-type:x proximity}
+.fxl-strip::-webkit-scrollbar{display:none}
+.fxl-b{flex:0 0 54px;height:60px;border-radius:16px;border:2px solid var(--border-soft);background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;font-size:23px;cursor:pointer;position:relative;font-family:inherit;scroll-snap-align:start;transition:transform .18s cubic-bezier(.34,1.56,.64,1);padding:0}
+.fxl-b:active{transform:scale(.92)}
+.fxl-b.off{opacity:.45;filter:grayscale(1)}
+.fxl-b.on{border-color:var(--tc);background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 22%,var(--bg-card)),var(--bg-card))}
+.fxl-b.on.fxl-t-gold{box-shadow:0 0 12px rgba(245,158,11,.32)}
+.fxl-b.sel{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 1.5px var(--accent)}
+.fxl-b.new::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-card)}
+.fxl-det{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg-subtle)}
+.fxl-det .e{font-size:26px;line-height:1}
+.fxl-det b{font-size:12.5px;font-weight:800}
+.fxl-det p{margin:2px 0 0;font-size:10.5px;font-weight:600;color:var(--text-sub);line-height:1.35}
+.fxl-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg-subtle);margin-bottom:10px}
+.fxl-seg button{flex:1;padding:7px 4px;border:none;border-radius:9px;background:transparent;color:var(--text-sub);font-weight:800;font-size:11px;font-family:inherit;cursor:pointer;transition:background .16s,color .16s}
+.fxl-seg button.on{background:var(--bg-card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.fxl-lbrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg-subtle)}
+.fxl-lbrow.me{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fxl-rk{width:24px;text-align:center;font-size:15px;font-weight:800;flex-shrink:0}
+.fxl-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:var(--bg-card);color:var(--accent);flex-shrink:0;text-transform:uppercase}
+.fxl-nm{flex:1;min-width:0}
+.fxl-nm b{display:block;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fxl-bar{height:4px;border-radius:9px;background:var(--bg-card);margin-top:5px;overflow:hidden}
+.fxl-bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.fxl-gap{text-align:center;color:var(--text-sub);font-size:12px;line-height:1;letter-spacing:3px;padding:1px 0}
+.fxl-empty{padding:18px 10px;text-align:center;font-size:11.5px;font-weight:600;color:var(--text-sub);line-height:1.5}
+.fxl-acts{display:flex;gap:8px;margin-top:11px}
+.fxl-acts button{flex:1;padding:10px 6px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.fxl-pills{display:flex;gap:6px;overflow-x:auto;margin:0 -3px 4px;padding:2px 3px 6px;scrollbar-width:none}
+.fxl-pills::-webkit-scrollbar{display:none}
+.fxl-pill{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid var(--border-soft);background:transparent;color:var(--text-sub);font-weight:800;font-size:11px;font-family:inherit;cursor:pointer;transition:background .16s,color .16s,border-color .16s}
+.fxl-pill em{font-style:normal;font-size:9.5px;opacity:.75}
+.fxl-pill.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.fxl-day{display:flex;align-items:center;gap:8px;margin:12px 2px 7px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text-sub)}
+.fxl-day:first-child{margin-top:4px}
+.fxl-day::after{content:"";flex:1;height:1px;background:var(--border-soft)}
+.fxl-day span{font-weight:700;letter-spacing:0;text-transform:none;opacity:.85}
+.fxl-day span::before{content:"·";margin-inline-end:8px}
+.fxl-rows{display:flex;flex-direction:column;gap:7px}
+.fxl-row{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:15px;background:var(--bg-subtle);content-visibility:auto;contain-intrinsic-size:auto 64px}
+.fxl-ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background:color-mix(in srgb,var(--c) 17%,var(--bg-card))}
+.fxl-mid{flex:1;min-width:0}
+.fxl-t{display:flex;align-items:center;gap:6px;min-width:0}
+.fxl-t b{font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fxl-tag{font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:6px;flex-shrink:0;background:var(--bg-card);color:var(--text-sub)}
+.fxl-tag.pb{background:var(--amber-soft);color:var(--amber)}
+.fxl-meta{margin-top:2px;font-size:10px;font-weight:600;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxl-acc{height:4px;border-radius:9px;background:var(--bg-card);margin-top:6px;overflow:hidden}
+.fxl-acc i{display:block;height:100%;border-radius:9px}
+.fxl-r{text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.fxl-sc{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.fxl-sc small{font-size:8.5px;font-weight:800;margin-left:2px;color:var(--text-sub);letter-spacing:.04em}
+.fxl-gr{font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.fxl-more{width:100%;margin-top:10px;padding:11px;font-size:12px;font-weight:800}
+@media (min-width:900px){.fxl-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>`);
+
+  /* ---------- Translations for the Board / Badges / History additions (same 12 languages as the rest of the app) ---------- */
+  (function () {
+    try {
+      const D = {"Board": ["Ranking", "बोर्ड", "الترتيب", "Ranking", "Classement", "Rangliste", "排行榜", "ランキング", "순위표", "Рейтинг", "Peringkat", "Sıralama"], "Badges": ["Insignias", "बैज", "الأوسمة", "Medalhas", "Badges", "Abzeichen", "徽章", "バッジ", "배지", "Значки", "Lencana", "Rozetler"], "Training log": ["Registro de entrenamiento", "ट्रेनिंग लॉग", "سجل التدريب", "Registro de treino", "Journal d'entraînement", "Trainingslog", "训练记录", "トレーニング記録", "훈련 기록", "Журнал тренировок", "Catatan latihan", "Antrenman günlüğü"], "Your latest drills at a glance": ["Tus últimos ejercicios de un vistazo", "आपके हाल के ड्रिल एक नज़र में", "آخر تمارينك في لمحة", "Seus últimos treinos num relance", "Vos derniers exercices en un coup d'œil", "Deine letzten Übungen im Überblick", "最近的训练一览", "最近のドリルをひと目で", "최근 훈련을 한눈에", "Ваши последние упражнения", "Latihan terbaru Anda sekilas", "Son egzersizlerine kısa bakış"], "Best pts": ["Mejor pts", "सर्वश्रेष्ठ अंक", "أفضل نقاط", "Melhor pts", "Meilleur pts", "Beste Pkt.", "最高分", "最高pt", "최고 점수", "Лучший балл", "Poin terbaik", "En iyi puan"], "Passed": ["Superados", "उत्तीर्ण", "ناجحة", "Aprovados", "Réussis", "Bestanden", "通过", "合格", "통과", "Пройдено", "Lulus", "Geçilen"], "Achievements": ["Logros", "उपलब्धियाँ", "الإنجازات", "Conquistas", "Succès", "Erfolge", "成就", "実績", "업적", "Достижения", "Pencapaian", "Başarımlar"], "Tap a badge to see how to earn it": ["Toca una insignia para ver cómo obtenerla", "बैज पर टैप करें और जानें कैसे पाएँ", "اضغط على وسام لمعرفة كيفية الحصول عليه", "Toque numa medalha para ver como conquistá-la", "Touchez un badge pour voir comment l'obtenir", "Tippe auf ein Abzeichen, um zu sehen, wie du es bekommst", "点按徽章查看获得方式", "バッジをタップして獲得方法を確認", "배지를 눌러 획득 방법을 확인하세요", "Нажмите на значок, чтобы узнать, как его получить", "Ketuk lencana untuk melihat cara mendapatkannya", "Nasıl kazanılacağını görmek için bir rozete dokun"], "Bronze": ["Bronce", "कांस्य", "برونزي", "Bronze", "Bronze", "Bronze", "青铜", "ブロンズ", "브론즈", "Бронза", "Perunggu", "Bronz"], "Silver": ["Plata", "रजत", "فضي", "Prata", "Argent", "Silber", "白银", "シルバー", "실버", "Серебро", "Perak", "Gümüş"], "Gold": ["Oro", "स्वर्ण", "ذهبي", "Ouro", "Or", "Gold", "黄金", "ゴールド", "골드", "Золото", "Emas", "Altın"], "Every badge unlocked": ["Todas las insignias desbloqueadas", "सभी बैज अनलॉक", "تم فتح جميع الأوسمة", "Todas as medalhas desbloqueadas", "Tous les badges débloqués", "Alle Abzeichen freigeschaltet", "已解锁全部徽章", "すべてのバッジを獲得", "모든 배지 달성", "Все значки получены", "Semua lencana terbuka", "Tüm rozetler açıldı"], "Legendary focus. Keep your streak alive.": ["Enfoque legendario. Mantén viva tu racha.", "शानदार फोकस। अपनी स्ट्रीक बनाए रखें।", "تركيز أسطوري. حافظ على سلسلتك.", "Foco lendário. Mantenha sua sequência viva.", "Concentration légendaire. Gardez votre série.", "Legendärer Fokus. Halte deine Serie am Leben.", "专注力堪称传奇。保持你的连续记录。", "伝説級の集中力。連続記録を守ろう。", "전설적인 집중력. 연속 기록을 이어가세요.", "Легендарный фокус. Сохраняйте серию.", "Fokus legendaris. Jaga rentetanmu.", "Efsanevi odak. Serini canlı tut."], "All badges": ["Todas las insignias", "सभी बैज", "كل الأوسمة", "Todas as medalhas", "Tous les badges", "Alle Abzeichen", "全部徽章", "すべてのバッジ", "모든 배지", "Все значки", "Semua lencana", "Tüm rozetler"], "Leaderboard": ["Clasificación", "लीडरबोर्ड", "لوحة المتصدرين", "Classificação", "Classement", "Bestenliste", "排行榜", "リーダーボード", "리더보드", "Таблица лидеров", "Papan peringkat", "Liderlik tablosu"], "7 days": ["7 días", "7 दिन", "7 أيام", "7 dias", "7 jours", "7 Tage", "7 天", "7日間", "7일", "7 дней", "7 hari", "7 gün"], "All-time": ["Histórico", "सर्वकालिक", "كل الأوقات", "Geral", "Tous temps", "Gesamt", "历史总榜", "通算", "전체 기간", "За всё время", "Sepanjang waktu", "Tüm zamanlar"], "Same puzzles for everyone, one ranked try": ["Mismos acertijos para todos, un intento clasificado", "सभी के लिए वही पहेलियाँ, एक रैंक्ड प्रयास", "الألغاز نفسها للجميع، محاولة واحدة مصنفة", "Os mesmos desafios para todos, uma tentativa valendo ranking", "Mêmes défis pour tous, un seul essai classé", "Gleiche Rätsel für alle, ein gewerteter Versuch", "人人题目相同，仅有一次排名机会", "全員同じ問題、ランク対象は1回のみ", "모두 같은 문제, 순위 도전은 한 번", "Одни и те же задания для всех, одна рейтинговая попытка", "Soal sama untuk semua, satu percobaan berperingkat", "Herkese aynı bulmacalar, tek sıralı deneme"], "Your total over the last 7 days": ["Tu total de los últimos 7 días", "पिछले 7 दिनों का आपका कुल", "مجموعك خلال آخر 7 أيام", "Seu total nos últimos 7 dias", "Votre total sur les 7 derniers jours", "Deine Summe der letzten 7 Tage", "近 7 天的累计得分", "過去7日間の合計", "최근 7일 합계", "Ваша сумма за 7 дней", "Total Anda dalam 7 hari terakhir", "Son 7 gündeki toplamın"], "Best daily score of all time": ["Mejor puntuación diaria de todos los tiempos", "अब तक का सर्वश्रेष्ठ दैनिक स्कोर", "أفضل نتيجة يومية على الإطلاق", "Melhor pontuação diária de todos os tempos", "Meilleur score quotidien de tous les temps", "Bester Tagesscore aller Zeiten", "历史最佳每日得分", "歴代のデイリー最高スコア", "역대 최고 일일 점수", "Лучший дневной результат за всё время", "Skor harian terbaik sepanjang masa", "Tüm zamanların en iyi günlük puanı"], "No scores yet.": ["Aún no hay puntuaciones.", "अभी कोई स्कोर नहीं।", "لا توجد نتائج بعد.", "Ainda sem pontuações.", "Pas encore de scores.", "Noch keine Ergebnisse.", "暂无成绩。", "まだスコアがありません。", "아직 점수가 없습니다.", "Результатов пока нет.", "Belum ada skor.", "Henüz puan yok."], "Play today's challenge to get on the board.": ["Juega el reto de hoy para entrar en la clasificación.", "लीडरबोर्ड पर आने के लिए आज की चुनौती खेलें।", "العب تحدي اليوم لتظهر في اللوحة.", "Jogue o desafio de hoje para entrar no ranking.", "Relevez le défi du jour pour entrer au classement.", "Spiele die heutige Challenge, um in die Liste zu kommen.", "完成今日挑战即可上榜。", "今日のチャレンジに挑戦してランクインしよう。", "오늘의 챌린지를 플레이해 순위에 올라보세요.", "Пройдите задание дня, чтобы попасть в таблицу.", "Mainkan tantangan hari ini untuk masuk papan peringkat.", "Listeye girmek için bugünün meydan okumasını oyna."], "Play today": ["Jugar hoy", "आज खेलें", "العب اليوم", "Jogar hoje", "Jouer", "Heute spielen", "今天开始", "今日プレイ", "오늘 플레이", "Играть", "Main hari ini", "Bugün oyna"], "Full board": ["Tabla completa", "पूरा बोर्ड", "اللوحة كاملة", "Ranking completo", "Classement complet", "Volle Liste", "完整榜单", "全体表示", "전체 보기", "Вся таблица", "Papan lengkap", "Tam liste"], "🌍 Global": ["🌍 Global", "🌍 ग्लोबल", "🌍 عالمي", "🌍 Global", "🌍 Mondial", "🌍 Global", "🌍 全球", "🌍 世界", "🌍 글로벌", "🌍 Мир", "🌍 Global", "🌍 Küresel"], "You": ["Tú", "आप", "أنت", "Você", "Vous", "Du", "你", "あなた", "나", "Вы", "Anda", "Sen"], "Session log": ["Registro de sesiones", "सेशन लॉग", "سجل الجلسات", "Registro de sessões", "Journal des séances", "Sitzungslog", "训练历史", "セッション履歴", "세션 기록", "Журнал сессий", "Catatan sesi", "Oturum günlüğü"], "Yesterday": ["Ayer", "कल", "أمس", "Ontem", "Hier", "Gestern", "昨天", "昨日", "어제", "Вчера", "Kemarin", "Dün"], "Earlier": ["Antes", "पहले", "سابقًا", "Antes", "Plus tôt", "Früher", "更早", "以前", "이전", "Ранее", "Sebelumnya", "Daha önce"], "PTS": ["PTS", "अंक", "نقطة", "PTS", "PTS", "PKT", "分", "pt", "점", "БАЛЛ", "POIN", "PUAN"], "PB": ["Récord", "सर्वश्रेष्ठ", "رقم قياسي", "Recorde", "Record", "Rekord", "最佳", "自己ベスト", "최고", "Рекорд", "Rekor", "Rekor"], "No sessions here yet.": ["Aún no hay sesiones aquí.", "यहाँ अभी कोई सेशन नहीं।", "لا توجد جلسات هنا بعد.", "Ainda não há sessões aqui.", "Aucune séance ici pour l'instant.", "Hier gibt es noch keine Sitzungen.", "这里还没有训练记录。", "まだセッションがありません。", "아직 세션이 없습니다.", "Сессий пока нет.", "Belum ada sesi di sini.", "Burada henüz oturum yok."], "Clear a drill and it will show up in your log.": ["Completa un ejercicio y aparecerá en tu registro.", "कोई ड्रिल पूरी करें, वह आपके लॉग में दिखेगा।", "أكمل تمرينًا وسيظهر في سجلك.", "Conclua um treino e ele aparecerá no seu registro.", "Réussissez un exercice et il apparaîtra dans votre journal.", "Schließe eine Übung ab, und sie erscheint in deinem Log.", "通关一个训练，它就会出现在记录里。", "ドリルをクリアすると記録に表示されます。", "훈련을 클리어하면 기록에 표시됩니다.", "Пройдите упражнение, и оно появится в журнале.", "Selesaikan satu latihan dan akan muncul di catatanmu.", "Bir egzersizi tamamla, günlüğünde görünsün."], "First Clear": ["Primer logro", "पहली जीत", "أول إنجاز", "Primeira vitória", "Premier succès", "Erster Erfolg", "首次通关", "初クリア", "첫 클리어", "Первый успех", "Clear pertama", "İlk Geçiş"], "Warmed Up": ["Calentando", "वार्म‑अप पूरा", "بدأ الإحماء", "Aquecido", "Échauffé", "Aufgewärmt", "热身完成", "ウォームアップ済み", "워밍업 완료", "Размялся", "Sudah panas", "Isındın"], "Regular": ["Constante", "नियमित", "منتظم", "Regular", "Habitué", "Stammgast", "常客", "常連", "단골", "Постоянный", "Rutin", "Düzenli"], "Centurion": ["Centurión", "सेंचुरियन", "قائد المئة", "Centurião", "Centurion", "Zenturio", "百夫长", "センチュリオン", "백전노장", "Центурион", "Centurion", "Yüzbaşı"], "On Fire": ["En racha", "जोश में", "مشتعل", "Pegando fogo", "En feu", "In Flammen", "势如破竹", "絶好調", "불타오르는 중", "В ударе", "Membara", "Alev Alev"], "Week Warrior": ["Guerrero semanal", "हफ़्ते का योद्धा", "محارب الأسبوع", "Guerreiro da semana", "Guerrier de la semaine", "Wochenkrieger", "周冠战士", "週間ウォリアー", "주간 전사", "Воин недели", "Pejuang mingguan", "Haftanın Savaşçısı"], "Unstoppable": ["Imparable", "अजेय", "لا يُوقَف", "Imparável", "Inarrêtable", "Unaufhaltsam", "势不可挡", "止まらない", "멈출 수 없음", "Неудержимый", "Tak terhentikan", "Durdurulamaz"], "Boss Slayer": ["Cazajefes", "बॉस स्लेयर", "قاهر الزعماء", "Caçador de chefes", "Tueur de boss", "Bossbezwinger", "首领猎手", "ボスキラー", "보스 슬레이어", "Убийца боссов", "Pembunuh bos", "Patron Avcısı"], "Flawless": ["Impecable", "बेदाग़", "بلا أخطاء", "Impecável", "Sans faute", "Makellos", "完美无瑕", "ノーミス", "완벽함", "Безупречно", "Sempurna", "Kusursuz"], "Saver": ["Ahorrador", "बचतकर्ता", "مدّخر", "Poupador", "Économe", "Sparer", "储蓄达人", "貯め上手", "저축왕", "Копилка", "Penabung", "Biriktirici"], "Baseline Set": ["Base establecida", "बेसलाइन तय", "تم تحديد المستوى الأساسي", "Base definida", "Référence établie", "Basiswert gesetzt", "基准已建立", "ベースライン設定", "기준선 설정", "Базовый уровень", "Baseline ditetapkan", "Başlangıç Belirlendi"], "Young Mind": ["Mente joven", "युवा मस्तिष्क", "عقل شاب", "Mente jovem", "Esprit jeune", "Junger Geist", "年轻大脑", "若い脳", "젊은 두뇌", "Молодой ум", "Pikiran muda", "Genç Zihin"], "Getting Sharper": ["Cada vez más agudo", "और तेज़", "أكثر حدّة", "Cada vez mais afiado", "De plus en plus vif", "Immer schärfer", "越来越敏锐", "冴えてきた", "점점 날카롭게", "Всё острее", "Makin tajam", "Keskinleşiyor"], "Daily Debut": ["Debut diario", "डेली डेब्यू", "أول تحدٍّ يومي", "Estreia diária", "Premier défi du jour", "Daily-Debüt", "每日首秀", "デイリー初挑戦", "데일리 데뷔", "Дебют дня", "Debut harian", "Günlük Başlangıç"], "Daily Habit": ["Hábito diario", "रोज़ की आदत", "عادة يومية", "Hábito diário", "Habitude quotidienne", "Tägliche Gewohnheit", "每日习惯", "毎日の習慣", "매일의 습관", "Ежедневная привычка", "Kebiasaan harian", "Günlük Alışkanlık"], "Three in a Row": ["Tres seguidos", "लगातार तीन", "ثلاثة متتالية", "Três seguidos", "Trois d'affilée", "Dreimal in Folge", "三连击", "3日連続", "3연속", "Три подряд", "Tiga berturut-turut", "Üst Üste Üç"], "Peak Performer": ["Máximo rendimiento", "शिखर प्रदर्शन", "أداء قمّة", "Desempenho máximo", "Performance au sommet", "Spitzenleister", "巅峰表现", "ピークパフォーマー", "최고 퍼포머", "На пике формы", "Performa puncak", "Zirve Performans"], "Rival Added": ["Rival añadido", "प्रतिद्वंद्वी जुड़ा", "تمت إضافة منافس", "Rival adicionado", "Rival ajouté", "Rivale hinzugefügt", "已添加对手", "ライバル追加", "라이벌 추가", "Соперник добавлен", "Rival ditambahkan", "Rakip Eklendi"], "Friendly Win": ["Victoria amistosa", "दोस्ताना जीत", "فوز ودّي", "Vitória amistosa", "Victoire amicale", "Freundschaftssieg", "友谊胜利", "フレンドに勝利", "친선 승리", "Дружеская победа", "Menang bersahabat", "Dostça Zafer"], "Clear your first drill": ["Supera tu primer ejercicio", "अपना पहला ड्रिल पूरा करें", "أكمل أول تمرين", "Conclua seu primeiro treino", "Réussissez votre premier exercice", "Schließe deine erste Übung ab", "通关你的第一个训练", "最初のドリルをクリア", "첫 훈련 클리어", "Пройдите первое упражнение", "Selesaikan latihan pertamamu", "İlk egzersizini tamamla"], "Clear 10 drills": ["Supera 10 ejercicios", "10 ड्रिल पूरे करें", "أكمل 10 تمارين", "Conclua 10 treinos", "Réussissez 10 exercices", "Schließe 10 Übungen ab", "通关 10 个训练", "10個のドリルをクリア", "훈련 10개 클리어", "Пройдите 10 упражнений", "Selesaikan 10 latihan", "10 egzersiz tamamla"], "Clear 50 drills": ["Supera 50 ejercicios", "50 ड्रिल पूरे करें", "أكمل 50 تمرينًا", "Conclua 50 treinos", "Réussissez 50 exercices", "Schließe 50 Übungen ab", "通关 50 个训练", "50個のドリルをクリア", "훈련 50개 클리어", "Пройдите 50 упражнений", "Selesaikan 50 latihan", "50 egzersiz tamamla"], "Clear 100 drills": ["Supera 100 ejercicios", "100 ड्रिल पूरे करें", "أكمل 100 تمرين", "Conclua 100 treinos", "Réussissez 100 exercices", "Schließe 100 Übungen ab", "通关 100 个训练", "100個のドリルをクリア", "훈련 100개 클리어", "Пройдите 100 упражнений", "Selesaikan 100 latihan", "100 egzersiz tamamla"], "3-day streak": ["Racha de 3 días", "3 दिन की स्ट्रीक", "سلسلة 3 أيام", "Sequência de 3 dias", "Série de 3 jours", "3 Tage in Folge", "连续 3 天", "3日連続", "3일 연속", "Серия 3 дня", "Beruntun 3 hari", "3 günlük seri"], "7-day streak": ["Racha de 7 días", "7 दिन की स्ट्रीक", "سلسلة 7 أيام", "Sequência de 7 dias", "Série de 7 jours", "7 Tage in Folge", "连续 7 天", "7日連続", "7일 연속", "Серия 7 дней", "Beruntun 7 hari", "7 günlük seri"], "30-day streak": ["Racha de 30 días", "30 दिन की स्ट्रीक", "سلسلة 30 يومًا", "Sequência de 30 dias", "Série de 30 jours", "30 Tage in Folge", "连续 30 天", "30日連続", "30일 연속", "Серия 30 дней", "Beruntun 30 hari", "30 günlük seri"], "Earn a boss crest": ["Gana un emblema de jefe", "एक बॉस क्रेस्ट जीतें", "اكسب شارة زعيم", "Ganhe um brasão de chefe", "Gagnez un blason de boss", "Verdiene ein Boss-Wappen", "获得一枚首领徽记", "ボスの紋章を獲得", "보스 문장 획득", "Получите знак босса", "Raih lambang bos", "Bir patron arması kazan"], "Finish a drill at 100% accuracy": ["Termina un ejercicio con 100% de precisión", "100% सटीकता के साथ ड्रिल पूरा करें", "أنهِ تمرينًا بدقة 100%", "Termine um treino com 100% de precisão", "Terminez un exercice avec 100 % de précision", "Beende eine Übung mit 100 % Genauigkeit", "以 100% 准确率完成一个训练", "正確さ100%でドリルを完了", "정확도 100%로 훈련 완료", "Завершите упражнение со 100% точностью", "Selesaikan latihan dengan akurasi 100%", "Bir egzersizi %100 doğrulukla bitir"], "Hold 500 coins": ["Acumula 500 monedas", "500 सिक्के जमा रखें", "احتفظ بـ 500 عملة", "Acumule 500 moedas", "Détenez 500 pièces", "Besitze 500 Münzen", "持有 500 枚金币", "500コインを所持", "코인 500개 보유", "Накопите 500 монет", "Miliki 500 koin", "500 jeton biriktir"], "Take the brain age test": ["Haz la prueba de edad cerebral", "ब्रेन एज टेस्ट दें", "أجرِ اختبار عمر الدماغ", "Faça o teste de idade cerebral", "Passez le test d'âge cérébral", "Mach den Gehirnalter-Test", "完成脑龄测试", "脳年齢テストを受ける", "두뇌 나이 테스트 하기", "Пройдите тест на возраст мозга", "Ikuti tes usia otak", "Beyin yaşı testini çöz"], "Brain age 25 or under, or 5+ years below your age": ["Edad cerebral de 25 o menos, o 5+ años menor que tu edad", "ब्रेन एज 25 या कम, या आपकी उम्र से 5+ साल कम", "عمر دماغ 25 أو أقل، أو أقل من عمرك بـ 5 سنوات فأكثر", "Idade cerebral de 25 ou menos, ou 5+ anos abaixo da sua idade", "Âge cérébral de 25 ans ou moins, ou 5 ans+ sous votre âge", "Gehirnalter 25 oder jünger, oder 5+ Jahre unter deinem Alter", "脑龄 25 岁以下，或比实际年龄小 5 岁以上", "脳年齢が25歳以下、または実年齢より5歳以上若い", "두뇌 나이 25세 이하 또는 실제 나이보다 5세 이상 어림", "Возраст мозга 25 или меньше, либо на 5+ лет моложе вашего", "Usia otak 25 atau kurang, atau 5+ tahun di bawah usiamu", "Beyin yaşı 25 veya altı ya da yaşından 5+ yıl küçük"], "Retest with a lower brain age": ["Repite la prueba con una edad cerebral menor", "कम ब्रेन एज के साथ दोबारा टेस्ट करें", "أعد الاختبار بعمر دماغ أقل", "Refaça o teste com idade cerebral menor", "Refaites le test avec un âge cérébral plus bas", "Teste erneut mit niedrigerem Gehirnalter", "重测并取得更低的脑龄", "再テストで脳年齢を下げる", "재검사에서 더 낮은 두뇌 나이 달성", "Пересдайте тест с меньшим возрастом мозга", "Tes ulang dengan usia otak lebih rendah", "Daha düşük beyin yaşıyla yeniden test et"], "Play a daily challenge": ["Juega un reto diario", "एक डेली चैलेंज खेलें", "العب تحديًا يوميًا", "Jogue um desafio diário", "Relevez un défi quotidien", "Spiele eine Tages-Challenge", "参加一次每日挑战", "デイリーチャレンジをプレイ", "데일리 챌린지 플레이", "Пройдите ежедневное задание", "Mainkan satu tantangan harian", "Bir günlük meydan okuma oyna"], "Play 7 daily challenges": ["Juega 7 retos diarios", "7 डेली चैलेंज खेलें", "العب 7 تحديات يومية", "Jogue 7 desafios diários", "Relevez 7 défis quotidiens", "Spiele 7 Tages-Challenges", "参加 7 次每日挑战", "デイリーチャレンジを7回プレイ", "데일리 챌린지 7회 플레이", "Пройдите 7 ежедневных заданий", "Mainkan 7 tantangan harian", "7 günlük meydan okuma oyna"], "Daily challenge 3 days running": ["Reto diario 3 días seguidos", "लगातार 3 दिन डेली चैलेंज", "تحدٍّ يومي لثلاثة أيام متتالية", "Desafio diário por 3 dias seguidos", "Défi quotidien 3 jours de suite", "Tages-Challenge 3 Tage in Folge", "连续 3 天完成每日挑战", "デイリーチャレンジを3日連続", "데일리 챌린지 3일 연속", "Ежедневное задание 3 дня подряд", "Tantangan harian 3 hari berturut-turut", "Günlük meydan okuma 3 gün üst üste"], "Score 800+ in a daily challenge": ["Logra 800+ en un reto diario", "डेली चैलेंज में 800+ स्कोर करें", "اجمع 800+ في تحدٍّ يومي", "Faça 800+ em um desafio diário", "Marquez 800+ lors d'un défi quotidien", "Erreiche 800+ in einer Tages-Challenge", "每日挑战得分 800+", "デイリーチャレンジで800点以上", "데일리 챌린지에서 800점 이상", "Наберите 800+ в ежедневном задании", "Raih skor 800+ di tantangan harian", "Günlük meydan okumada 800+ puan al"], "Add a friend's code": ["Añade el código de un amigo", "किसी दोस्त का कोड जोड़ें", "أضف رمز صديق", "Adicione o código de um amigo", "Ajoutez le code d'un ami", "Füge den Code eines Freundes hinzu", "添加好友代码", "フレンドのコードを追加", "친구 코드 추가", "Добавьте код друга", "Tambahkan kode teman", "Bir arkadaşının kodunu ekle"], "Beat a friend on the same day": ["Vence a un amigo el mismo día", "उसी दिन किसी दोस्त को हराएँ", "تغلّب على صديق في اليوم نفسه", "Vença um amigo no mesmo dia", "Battez un ami le même jour", "Schlage einen Freund am selben Tag", "同一天击败一位好友", "同じ日にフレンドに勝つ", "같은 날 친구를 이기기", "Обгоните друга в тот же день", "Kalahkan teman di hari yang sama", "Aynı gün bir arkadaşını yen"], "Daily leaderboard": ["Clasificación diaria", "दैनिक लीडरबोर्ड", "لوحة المتصدرين اليومية", "Ranking diário", "Classement du jour", "Tages-Bestenliste", "每日排行榜", "デイリーランキング", "일일 리더보드", "Рейтинг дня", "Papan peringkat harian", "Günlük liderlik tablosu"], "No scores yet. Play today's challenge!": ["Aún no hay puntuaciones. ¡Juega el reto de hoy!", "अभी कोई स्कोर नहीं। आज की चुनौती खेलें!", "لا نتائج بعد. العب تحدي اليوم!", "Ainda sem pontuações. Jogue o desafio de hoje!", "Pas encore de scores. Relevez le défi du jour !", "Noch keine Ergebnisse. Spiele die heutige Challenge!", "暂无成绩。快来完成今日挑战！", "まだスコアがありません。今日のチャレンジに挑戦！", "아직 점수가 없습니다. 오늘의 챌린지를 플레이하세요!", "Результатов пока нет. Пройдите задание дня!", "Belum ada skor. Mainkan tantangan hari ini!", "Henüz puan yok. Bugünün meydan okumasını oyna!"], "Scores live on this device. Share your code so friends can add you; add theirs below.": ["Las puntuaciones se guardan en este dispositivo. Comparte tu código para que tus amigos te añadan; añade el suyo abajo.", "स्कोर इसी डिवाइस पर रहते हैं। अपना कोड शेयर करें ताकि दोस्त आपको जोड़ सकें; उनका कोड नीचे जोड़ें।", "النتائج محفوظة على هذا الجهاز. شارك رمزك ليضيفك أصدقاؤك، وأضف رموزهم أدناه.", "As pontuações ficam neste dispositivo. Compartilhe seu código para amigos te adicionarem; adicione o deles abaixo.", "Les scores restent sur cet appareil. Partagez votre code pour que vos amis vous ajoutent ; ajoutez le leur ci-dessous.", "Ergebnisse bleiben auf diesem Gerät. Teile deinen Code, damit Freunde dich hinzufügen; füge unten ihren hinzu.", "成绩保存在本设备上。分享你的代码，好友即可添加你；也可在下方添加他们的代码。", "スコアはこの端末に保存されます。コードを共有するとフレンドが追加でき、下でフレンドのコードを追加できます。", "점수는 이 기기에 저장됩니다. 코드를 공유하면 친구가 나를 추가할 수 있고, 아래에 친구 코드를 추가하세요.", "Результаты хранятся на этом устройстве. Поделитесь кодом, чтобы друзья добавили вас, а их код добавьте ниже.", "Skor tersimpan di perangkat ini. Bagikan kodemu agar teman bisa menambahkanmu; tambahkan kode mereka di bawah.", "Puanlar bu cihazda saklanır. Arkadaşların seni ekleyebilsin diye kodunu paylaş; onlarınkini aşağıya ekle."], "Share my score": ["Compartir mi puntuación", "मेरा स्कोर शेयर करें", "شارك نتيجتي", "Compartilhar minha pontuação", "Partager mon score", "Meinen Score teilen", "分享我的成绩", "スコアを共有", "내 점수 공유", "Поделиться результатом", "Bagikan skorku", "Puanımı paylaş"], "Play today's challenge": ["Jugar el reto de hoy", "आज की चुनौती खेलें", "العب تحدي اليوم", "Jogar o desafio de hoje", "Relever le défi du jour", "Heutige Challenge spielen", "参加今日挑战", "今日のチャレンジをプレイ", "오늘의 챌린지 플레이", "Пройти задание дня", "Mainkan tantangan hari ini", "Bugünün meydan okumasını oyna"], "Add": ["Añadir", "जोड़ें", "إضافة", "Adicionar", "Ajouter", "Hinzufügen", "添加", "追加", "추가", "Добавить", "Tambah", "Ekle"], "🌍 Global leaderboard": ["🌍 Clasificación global", "🌍 ग्लोबल लीडरबोर्ड", "🌍 لوحة المتصدرين العالمية", "🌍 Ranking global", "🌍 Classement mondial", "🌍 Globale Bestenliste", "🌍 全球排行榜", "🌍 世界ランキング", "🌍 글로벌 리더보드", "🌍 Мировой рейтинг", "🌍 Papan peringkat global", "🌍 Küresel liderlik tablosu"], "Paste a friend's code": ["Pega el código de un amigo", "दोस्त का कोड पेस्ट करें", "الصق رمز صديق", "Cole o código de um amigo", "Collez le code d'un ami", "Code eines Freundes einfügen", "粘贴好友代码", "フレンドのコードを貼り付け", "친구 코드 붙여넣기", "Вставьте код друга", "Tempel kode teman", "Arkadaşının kodunu yapıştır"], "🔇 Sound is off. Turn it on in Settings to hear the tones.": ["🔇 El sonido está desactivado. Actívalo en Ajustes para oír los tonos.", "🔇 साउंड बंद है। टोन सुनने के लिए सेटिंग्स में चालू करें।", "🔇 الصوت متوقف. فعّله من الإعدادات لسماع النغمات.", "🔇 O som está desligado. Ative em Ajustes para ouvir os tons.", "🔇 Le son est coupé. Activez-le dans les Réglages pour entendre les tons.", "🔇 Ton ist aus. Schalte ihn in den Einstellungen ein, um die Töne zu hören.", "🔇 声音已关闭。请在设置中开启以听到音调。", "🔇 サウンドがオフです。設定でオンにすると音が聞こえます。", "🔇 소리가 꺼져 있습니다. 설정에서 켜면 소리를 들을 수 있어요.", "🔇 Звук выключен. Включите его в настройках, чтобы слышать тона.", "🔇 Suara mati. Aktifkan di Pengaturan untuk mendengar nada.", "🔇 Ses kapalı. Sesleri duymak için Ayarlar'dan aç."], "Tap the direction the arrow is MOVING — ignore which way the arrowhead points.": ["Toca la dirección en que SE MUEVE la flecha; ignora hacia dónde apunta la punta.", "तीर जिस दिशा में चल रहा है (MOVING) उसे टैप करें — तीर की नोक किस ओर है, उसे अनदेखा करें।", "انقر على الاتجاه الذي يتحرك فيه السهم — وتجاهل اتجاه رأس السهم.", "Toque na direção em que a seta SE MOVE — ignore para onde a ponta aponta.", "Touchez la direction dans laquelle la flèche SE DÉPLACE — ignorez où pointe la pointe.", "Tippe auf die Richtung, in die sich der Pfeil BEWEGT — ignoriere, wohin die Spitze zeigt.", "点击箭头移动的方向——忽略箭头尖端所指的方向。", "矢印が動いている方向をタップ。矢じりが向いている方向は無視しましょう。", "화살표가 움직이는 방향을 탭하세요. 화살촉이 가리키는 방향은 무시하세요.", "Нажмите на направление, в котором стрелка ДВИЖЕТСЯ, и игнорируйте, куда указывает наконечник.", "Ketuk arah gerak panah — abaikan ke mana ujung panah menunjuk.", "Okun HAREKET ETTİĞİ yönü seç — ucunun gösterdiği yöne aldırma."], "An arrow glides across the box while pointing in a different direction (for example, sliding left to right but pointing up).": ["Una flecha se desliza por el recuadro apuntando en otra dirección (por ejemplo, se mueve de izquierda a derecha pero apunta hacia arriba).", "एक तीर बॉक्स में सरकता है और किसी और दिशा में इशारा करता है (जैसे बाएँ से दाएँ चलता है पर ऊपर की ओर इशारा करता है)।", "ينزلق سهم عبر المربع وهو يشير إلى اتجاه مختلف (مثلًا يتحرك من اليسار إلى اليمين لكنه يشير للأعلى).", "Uma seta desliza pela caixa apontando em outra direção (por exemplo, move-se da esquerda para a direita, mas aponta para cima).", "Une flèche glisse dans la boîte en pointant dans une autre direction (par exemple, elle va de gauche à droite mais pointe vers le haut).", "Ein Pfeil gleitet durch das Feld und zeigt in eine andere Richtung (z. B. bewegt er sich von links nach rechts, zeigt aber nach oben).", "一个箭头在框内滑动，但箭头指向另一个方向（例如从左向右移动，却指向上方）。", "矢印が別の方向を向いたまま枠内をスライドします（例：左から右へ動くが、上向き）。", "화살표가 다른 방향을 가리킨 채 상자 안을 미끄러집니다(예: 왼쪽에서 오른쪽으로 이동하지만 위를 가리킴).", "Стрелка скользит по рамке, указывая в другую сторону (например, движется слева направо, но смотрит вверх).", "Sebuah panah meluncur di kotak sambil menunjuk arah lain (misalnya bergerak kiri ke kanan tetapi menunjuk ke atas).", "Bir ok kutu içinde başka yöne bakarak kayar (örneğin soldan sağa hareket eder ama yukarıyı gösterir)."], "Ignore where the arrowhead points and watch only which way it is MOVING.": ["Ignora hacia dónde apunta la punta y fíjate solo en hacia dónde SE MUEVE.", "नोक किस ओर है यह अनदेखा करें और केवल यह देखें कि तीर किस ओर MOVE कर रहा है।", "تجاهل اتجاه رأس السهم وراقب فقط الاتجاه الذي يتحرك فيه.", "Ignore para onde a ponta aponta e observe apenas para onde ela SE MOVE.", "Ignorez où pointe la pointe et regardez seulement dans quelle direction elle SE DÉPLACE.", "Ignoriere, wohin die Spitze zeigt, und achte nur darauf, wohin er sich BEWEGT.", "忽略箭头尖端的指向，只看它朝哪个方向移动。", "矢じりの向きは無視し、動いている方向だけを見ましょう。", "화살촉 방향은 무시하고 움직이는 방향만 보세요.", "Игнорируйте, куда указывает наконечник, и следите только за направлением ДВИЖЕНИЯ.", "Abaikan arah ujung panah dan perhatikan hanya ke mana panah BERGERAK.", "Okun ucunun yönünü yok say, yalnızca hangi yöne HAREKET ettiğine bak."], "Tap the matching arrow button.": ["Toca el botón de flecha correspondiente.", "मेल खाता तीर बटन टैप करें।", "انقر على زر السهم المطابق.", "Toque no botão de seta correspondente.", "Touchez le bouton fléché correspondant.", "Tippe auf die passende Pfeiltaste.", "点击对应的箭头按钮。", "対応する矢印ボタンをタップ。", "일치하는 화살표 버튼을 탭하세요.", "Нажмите соответствующую кнопку-стрелку.", "Ketuk tombol panah yang sesuai.", "Eşleşen ok düğmesine dokun."], "An arrow pointing UP (↑) slides toward the LEFT → Tap ← (Left).": ["Una flecha que apunta ARRIBA (↑) se desliza hacia la IZQUIERDA → Toca ← (Izquierda).", "ऊपर (↑) इशारा करता तीर बाईं ओर सरकता है → ← (बाएँ) टैप करें।", "سهم يشير للأعلى (↑) ينزلق نحو اليسار ← انقر على ← (يسار).", "Uma seta apontando para CIMA (↑) desliza para a ESQUERDA → Toque em ← (Esquerda).", "Une flèche pointant vers le HAUT (↑) glisse vers la GAUCHE → Touchez ← (Gauche).", "Ein Pfeil, der nach OBEN (↑) zeigt, gleitet nach LINKS → Tippe auf ← (Links).", "指向上方 (↑) 的箭头向左滑动 → 点击 ←（左）。", "上向き (↑) の矢印が左へ動く → ←（左）をタップ。", "위쪽 (↑)을 가리키는 화살표가 왼쪽으로 움직임 → ←(왼쪽)을 탭.", "Стрелка, указывающая ВВЕРХ (↑), скользит ВЛЕВО → нажмите ← (влево).", "Panah menunjuk ATAS (↑) bergerak ke KIRI → Ketuk ← (Kiri).", "YUKARI (↑) gösteren ok SOLA kayıyor → ← (Sol) düğmesine dokun."], "Follow the sliding motion with your eyes and ignore the tip of the arrow.": ["Sigue el movimiento con la vista e ignora la punta de la flecha.", "नज़र से सरकने की गति का पीछा करें और तीर की नोक को अनदेखा करें।", "تتبّع حركة الانزلاق بعينيك وتجاهل رأس السهم.", "Acompanhe o movimento com os olhos e ignore a ponta da seta.", "Suivez le mouvement des yeux et ignorez la pointe de la flèche.", "Folge der Bewegung mit den Augen und ignoriere die Pfeilspitze.", "用眼睛跟随滑动的方向，忽略箭头尖端。", "動きを目で追い、矢じりは無視しましょう。", "움직임을 눈으로 따라가고 화살촉은 무시하세요.", "Следите глазами за движением и не обращайте внимания на наконечник.", "Ikuti gerakan meluncur dengan mata dan abaikan ujung panah.", "Gözlerinle kayma hareketini takip et, okun ucunu görmezden gel."]}, P = [["^Unlocked (.+)$", ["Desbloqueada el $1", "$1 को अनलॉक किया", "تم الفتح في $1", "Desbloqueada em $1", "Débloqué le $1", "Freigeschaltet am $1", "$1 解锁", "$1 に獲得", "$1 달성", "Получено: $1", "Terbuka $1", "$1 tarihinde açıldı"]], ["^Next up: (.+)$", ["Siguiente: $1", "अगला: $1", "التالي: $1", "Próxima: $1", "Prochain : $1", "Als Nächstes: $1", "下一个：$1", "次は：$1", "다음: $1", "Далее: $1", "Berikutnya: $1", "Sıradaki: $1"]], ["^Rank #(\\d+)$", ["Puesto #$1", "रैंक #$1", "المركز #$1", "Posição #$1", "Rang #$1", "Platz #$1", "第 $1 名", "$1 位", "$1위", "Место #$1", "Peringkat #$1", "#$1. sıra"]], ["^(\\d+) runs?$", ["$1 partidas", "$1 रन", "$1 جولات", "$1 sessões", "$1 séances", "$1 Läufe", "$1 次", "$1回", "$1회", "Запусков: $1", "$1 sesi", "$1 tur"]], ["^(\\d+) runs? in (.+)$", ["$1 partidas en $2", "$2 में $1 रन", "$1 جولات في $2", "$1 sessões em $2", "$1 séances en $2", "$1 Läufe in $2", "$2：$1 次", "$2：$1回", "$2 $1회", "$2 — запусков: $1", "$1 sesi di $2", "$2 içinde $1 tur"]], ["^(\\d+)% acc$", ["$1% precisión", "$1% सटीकता", "دقة $1%", "$1% precisão", "$1 % précision", "$1 % Genauigkeit", "准确率 $1%", "正確さ $1%", "정확도 $1%", "точность $1%", "akurasi $1%", "%$1 doğruluk"]], ["^Show more \\((\\d+)\\)$", ["Mostrar más ($1)", "और दिखाएँ ($1)", "عرض المزيد ($1)", "Mostrar mais ($1)", "Afficher plus ($1)", "Mehr anzeigen ($1)", "显示更多（$1）", "もっと見る（$1）", "더 보기 ($1)", "Показать ещё ($1)", "Tampilkan lebih banyak ($1)", "Daha fazla göster ($1)"]]];
+      Object.keys(D).forEach(k => { if (!V18_DICT[k]) V18_DICT[k] = D[k]; });
+      P.forEach(q => V18_PATTERNS.push(q));
+      walkTx(document.body);
+    } catch (e) { console.warn('[FocusLab] translation patch skipped', e); }
+  })();
+  const trS = s => { try { const r = trText(s); return r == null ? s : r; } catch (e) { return s; } };
+  const TN = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
+  const loc = () => document.documentElement.lang || undefined;
+
+  let lbTab = 'today', lf = 'all', lShown = 20, selB = null;
+  const SEC = { concentration: ['🎯', 'Concentration', '#DC2626'], reflex: ['⚡', 'Reflex', '#D97706'], memory: ['🧠', 'Memory', '#2563EB'], iq: ['💡', 'IQ', '#7C3AED'] };
+  const gTitle = id => { try { const g = GAMES.find(g => g.id === id); return g ? g.title : id; } catch (e) { return id; } };
+  const dayLabel = ts => { if (!ts) return 'Earlier'; const d = new Date(ts), k = localDate(d); if (k === todayStr()) return 'Today'; if (k === localDate(new Date(Date.now() - 864e5))) return 'Yesterday'; return d.toLocaleDateString(loc(), { weekday: 'short', month: 'short', day: 'numeric' }); };
+  const clock = ts => ts ? new Date(ts).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }) : '';
+  const accCol = a => a >= 90 ? 'var(--emerald)' : a >= 70 ? '#3B82F6' : a >= 50 ? 'var(--amber)' : 'var(--accent)';
+
+  function logs() {
+    const pane = $('#ins-pane-history'), iv = $('#view-insights');
+    if (!pane || pane.classList.contains('hidden-layer') || (iv && iv.classList.contains('hidden-layer'))) return;
+    const box = $('#fx-logs'); if (!box) return;
+    const x = X(), hist = state.sessionHistory || [], d0 = todayStr();
+
+    /* summary */
+    const runs = hist.length, avgAcc = runs ? Math.round(hist.reduce((a, r) => a + (r.accuracyPct || 0), 0) / runs) : 0;
+    const best = runs ? Math.max(...hist.map(r => r.scorePts || 0)) : 0, passRate = runs ? Math.round(hist.filter(r => r.passed).length / runs * 100) : 0;
+    const stats = `<div class="surface-card fxl-card"><div class="fxl-h"><div><h4>Training log</h4><p class="fxl-sub">Your latest drills at a glance</p></div><span class="fxl-chip font-num">${state.streak || 0}d Streak</span></div>
+      <div class="fxl-stats">${[[runs, 'Runs'], [avgAcc + '%', 'Accuracy'], [best, 'Best pts'], [passRate + '%', 'Passed']].map(([v, l]) => `<div class="fxl-stat"><b class="font-num">${v}</b><span>${l}</span></div>`).join('')}</div></div>`;
+
+    /* achievements */
+    const nb = Object.keys(x.badges).length, tot = B.length, seen = x.seen || {};
+    const tiers = ['bronze', 'silver', 'gold'].map(t => { const all = B.filter(b => TIER[b[0]] === t); return [t, all.filter(b => x.badges[b[0]]).length, all.length]; });
+    const next = B.find(b => !x.badges[b[0]]);
+    const cur = B.find(b => b[0] === selB) || null;
+    let det;
+    if (cur) { const on = x.badges[cur[0]]; det = `<span class="e">${cur[1]}</span><div><b>${cur[2]}</b> <span class="fxl-tag">${TN[TIER[cur[0]]]}</span><p>${cur[3]} • ${on ? 'Unlocked ' + new Date(on).toLocaleDateString(loc(), { month: 'short', day: 'numeric' }) : 'Locked'}</p></div>`; }
+    else if (next) det = `<span class="e" style="filter:grayscale(1);opacity:.7">${next[1]}</span><div><b>Next up: ${next[2]}</b><p>${next[3]}</p></div>`;
+    else det = `<span class="e">🏆</span><div><b>Every badge unlocked</b><p>Legendary focus. Keep your streak alive.</p></div>`;
+    const ach = `<div class="surface-card fxl-card"><div class="fxl-h"><div><h4>Achievements</h4><p class="fxl-sub">Tap a badge to see how to earn it</p></div><span class="fxl-chip font-num">${nb}/${tot}</span></div>
+      <div class="fxl-prog"><i style="width:${Math.round(nb / tot * 100)}%"></i></div>
+      <div class="fxl-tiers">${tiers.map(([t, a, b]) => `<div class="fxl-tier fxl-t-${t}"><i></i><span class="font-num">${a}/${b}</span></div>`).join('')}</div>
+      <div class="fxl-strip">${B.map(b => { const on = x.badges[b[0]]; return `<button type="button" class="fxl-b fxl-t-${TIER[b[0]]} ${on ? 'on' : 'off'} ${on && !seen[b[0]] ? 'new' : ''} ${selB === b[0] ? 'sel' : ''}" data-b="${b[0]}" aria-label="${esc(b[2])}">${b[1]}</button>`; }).join('')}</div>
+      <div class="fxl-det">${det}</div>
+      <div class="fxl-acts"><button type="button" class="tactile-btn" id="fxl-allb">All badges</button></div></div>`;
+
+    /* leaderboard */
+    const list = entries(lbTab), mine = x.runs.find(q => q.d === d0), medal = ['🥇', '🥈', '🥉'], maxS = Math.max(1, ...list.map(e => e.s));
+    const lrow = (e, i) => `<div class="fxl-lbrow ${e.me ? 'me' : ''}"><span class="fxl-rk">${medal[i] || (i + 1)}</span><span class="fxl-av">${esc((e.n || '?').trim().charAt(0) || '?')}</span><div class="fxl-nm"><b>${esc(e.n)}${e.me ? ' <span class="fxl-tag">You</span>' : ''}</b><div class="fxl-bar"><i style="width:${Math.max(4, Math.round(e.s / maxS * 100))}%"></i></div></div><span class="font-num" style="font-weight:800;font-size:14px">${e.s}</span></div>`;
+    const meIdx = list.findIndex(e => e.me);
+    let rows = list.slice(0, 5).map(lrow).join('');
+    if (meIdx >= 5) rows += `<div class="fxl-gap">• • •</div>` + lrow(list[meIdx], meIdx);
+    const subs = { today: 'Same puzzles for everyone, one ranked try', week: 'Your total over the last 7 days', all: 'Best daily score of all time' };
+    const gName = state.cloudUsername ? '@' + esc(state.cloudUsername) : '';
+    const lb = `<div class="surface-card fxl-card"><div class="fxl-h"><div><h4>Leaderboard</h4><p class="fxl-sub">${subs[lbTab]}</p></div>${mine && lbTab === 'today' && meIdx >= 0 ? `<span class="fxl-chip font-num">Rank #${meIdx + 1}</span>` : (gName ? `<span class="fxl-chip">${gName}</span>` : '')}</div>
+      <div class="fxl-seg">${[['today', 'Today'], ['week', '7 days'], ['all', 'All-time']].map(([k, l]) => `<button type="button" data-lt="${k}" class="${k === lbTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:6px">${rows || `<div class="fxl-empty">No scores yet.<br>Play today's challenge to get on the board.</div>`}</div>
+      <div class="fxl-acts">${mine ? '' : `<button type="button" class="primary-cta" id="fxl-play">Play today</button>`}<button type="button" class="tactile-btn" id="fxl-full">Full board</button>${window.FocusLabSocial ? `<button type="button" class="tactile-btn" id="fxl-glb">🌍 Global</button>` : ''}</div></div>`;
+
+    /* session log */
+    const cnt = k => k === 'all' ? hist.length : hist.filter(h => h.section === k).length;
+    const pills = [['all', 'All'], ...Object.keys(SEC).map(k => [k, SEC[k][1]])].map(([k, l]) => `<button type="button" class="fxl-pill ${k === lf ? 'on' : ''}" data-f="${k}">${l}<em class="font-num">${cnt(k)}</em></button>`).join('');
+    const filt = [...(lf === 'all' ? hist : hist.filter(h => h.section === lf))].reverse().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const pbBy = {}, nBy = {}; hist.forEach(h => { pbBy[h.gameId] = Math.max(pbBy[h.gameId] || 0, h.scorePts || 0); nBy[h.gameId] = (nBy[h.gameId] || 0) + 1; });
+    function rowHtml(it) {
+      const sc = SEC[it.section] || ['🎮', it.section || 'Drill', '#64748B'], gr = getQualitativeGrade(it.scorePts, it.accuracyPct, it.stage || 1, it.bossFailed), acc = Math.round(it.accuracyPct || 0);
+      const pb = nBy[it.gameId] > 1 && it.scorePts === pbBy[it.gameId] && !it.bossFailed;
+      const meta = [clock(it.ts), sc[1], `${acc}% acc`, it.reactionMs ? (it.reactionMs / 1000).toFixed(2) + 's' : '', it.twistName || ''].filter(Boolean).map(esc).join(' • ');
+      return `<div class="fxl-row"><div class="fxl-ic" style="--c:${sc[2]}">${sc[0]}</div><div class="fxl-mid"><div class="fxl-t"><b>${esc(gTitle(it.gameId))}</b><span class="fxl-tag font-num">Stg ${it.stage || 1}</span>${pb ? '<span class="fxl-tag pb">PB</span>' : ''}</div><div class="fxl-meta">${meta}</div><div class="fxl-acc"><i style="width:${Math.max(3, acc)}%;background:${accCol(acc)}"></i></div></div><div class="fxl-r"><div class="fxl-sc font-num">${it.scorePts}<small>PTS</small></div><span class="fxl-gr" style="background:${gr.bg};color:${gr.color}">${gr.shortLabel}</span></div></div>`;
+    }
+    const shown = filt.slice(0, lShown); let out = '', last = null, grp = [];
+    const flush = () => { if (!grp.length) return; const av = Math.round(grp.reduce((a, r) => a + (r.accuracyPct || 0), 0) / grp.length); out += `<div class="fxl-day">${last}<span>${grp.length} run${grp.length > 1 ? 's' : ''}</span><span>${av}% acc</span></div><div class="fxl-rows">${grp.map(rowHtml).join('')}</div>`; grp = []; };
+    shown.forEach(it => { const k = dayLabel(it.ts); if (k !== last) { flush(); last = k; } grp.push(it); }); flush();
+    const log = `<div class="surface-card fxl-card"><div class="fxl-h"><div><h4>Session log</h4><p class="fxl-sub">${filt.length} run${filt.length === 1 ? '' : 's'}${lf === 'all' ? '' : ' in ' + SEC[lf][1]}</p></div></div>
+      <div class="fxl-pills">${pills}</div>
+      ${shown.length ? out : `<div class="fxl-empty">No sessions here yet.<br>Clear a drill and it will show up in your log.</div>`}
+      ${filt.length > lShown ? `<button type="button" class="tactile-btn fxl-more" id="fxl-more">Show more (${filt.length - lShown})</button>` : ''}</div>`;
+
+    box.innerHTML = stats + ach + lb + log;
+
+    /* wiring */
+    box.querySelectorAll('.fxl-b').forEach(b => b.onclick = () => { tap(); const sc = box.querySelector('.fxl-strip').scrollLeft; selB = selB === b.dataset.b ? null : b.dataset.b; logs(); const st = $('#fx-logs .fxl-strip'); if (st) st.scrollLeft = sc; });
+    box.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { tap(); lbTab = b.dataset.lt; logs(); });
+    box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { tap(); lf = b.dataset.f; lShown = 20; logs(); });
+    const on = (id, fn) => { const e = $(id); if (e) e.onclick = () => { tap(); fn(); }; };
+    on('#fxl-allb', badgesView); on('#fxl-full', () => board(lbTab)); on('#fxl-play', dailyStart);
+    on('#fxl-glb', () => { try { window.FocusLabSocial.openLB(); } catch (e) { toast('Global board is unavailable right now'); } });
+    on('#fxl-more', () => { lShown += 20; logs(); });
+    hdrSync();
+  }
+  const _ri = renderInsights;
+  renderInsights = function () { const r = _ri.apply(this, arguments); try { logs(); } catch (e) { console.error(e); } return r; };
 })();
 </script>
 <script>
@@ -16029,7 +16773,7 @@
 html{-webkit-tap-highlight-color:transparent}
 button,.nav-btn,.card-interactive,.today-step{touch-action:manipulation}
 body{overscroll-behavior-y:none}
-#ins-hist-list>*{content-visibility:auto;contain-intrinsic-size:auto 56px}
+
 body:has(#view-arena:not(.hidden-layer)) .primary-cta::after,body:has(#view-arena:not(.hidden-layer)) #aurora-bg i,body:has(#view-arena:not(.hidden-layer)) .flame{animation:none!important}
 .fx-paused *,.fx-paused *::before,.fx-paused *::after{animation-play-state:paused!important}
 /* badge tiers */
@@ -16136,7 +16880,7 @@ body:has(#view-arena:not(.hidden-layer)) .fx-orbit,body:has(#view-arena:not(.hid
       g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .06); g.gain.exponentialRampToValueAtTime(.0001, t + .24); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + .25); } catch (e) {}
   };
   const _sw = switchTab; switchTab = function () { const r = _sw.apply(this, arguments); sound.whoosh(); refreshHdr(); return r; };
-  const _lg = launchGameEngine; launchGameEngine = function () { sound.whoosh(); return _lg.apply(this, arguments); };
+  const _lg = launchGameEngine; launchGameEngine = function (g) { try { if (sound.muted && g && (g.id === 'memo_7' || g.id === 'refl_9') && window.flToast) window.flToast('🔇 Sound is off. Turn it on in Settings to hear the tones.'); } catch (e) {} sound.whoosh(); return _lg.apply(this, arguments); };
   const _ft = window.flToast; if (_ft) window.flToast = function (m) { try { if (/^(🏅|🔓)/.test(m) && window.FLHaptics) window.FLHaptics.success(); } catch (e) {} return _ft.apply(this, arguments); };
 
   /* ---- Streak flame: ember (0-6) > flame (7) > blaze (30) > bonfire (100) ---- */
@@ -16283,7 +17027,10 @@ async function loadFromCloud(u) {
   if (d) { try { cloud = d.fmt === 'json' && d.appStateJson ? JSON.parse(d.appStateJson) : d.appState; } catch (e) {} }
   if (!isObj(cloud)) { ready.add(u); startListen(u); window.dispatchEvent(new Event('fl-cloud-ready')); await syncToCloud(u); return true; }   // no cloud doc yet: push local
   const s = S();
-  assignInPlace(s, mergeStates(JSON.parse(JSON.stringify(s)), cloud));      // in place: keeps nested object references alive
+  const localSnap = JSON.parse(JSON.stringify(s));
+  const localHasProgress = (Number(localSnap && localSnap.totalCompleted) || 0) > 0 || ((localSnap && localSnap.sessionHistory) || []).length > 0;
+  const nextState = localHasProgress ? mergeStates(localSnap, cloud) : cloud;
+  assignInPlace(s, nextState);      // in place: keeps nested object references alive
   try { origSave && origSave.call(window); } catch (e) {}                     // writes localStorage (STORAGE_KEY) + per-account snapshot
   ready.add(u); startListen(u);
   refreshUI(); window.dispatchEvent(new Event('fl-cloud-ready'));
@@ -16459,18 +17206,227 @@ async function beforeDelete() {
   if (k) { try { await deleteDoc(doc(db, 'usernames', k)); } catch (e) {} }
 }
 
-/* Today-screen entry card */
-const _rt = window.renderToday;
-if (typeof _rt === 'function') window.renderToday = function () {
-  const r = _rt.apply(this, arguments);
-  try { const el = $('view-today'); if (el && !$('fl-c-glb')) {
-    const c = window.FocusLabCloud, ago = c && c.lastSync ? Math.max(1, Math.round((Date.now() - c.lastSync) / 60000)) : 0;
-    const sub = !uid() ? 'Sign in to compete worldwide' : !myName() ? 'Pick a unique username to join' : '@' + esc(myName()) + (ago ? ' · ☁️ synced ' + (ago < 2 ? 'just now' : ago + 'm ago') : ' · ☁️ auto-sync on');
-    el.insertAdjacentHTML('beforeend', `<div class="surface-card card-interactive" id="fl-c-glb" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="min-width:0"><span class="accent-text fx-k">Global leaderboard</span><div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sub}</div></div><span class="accent-text" style="font-weight:800;font-size:11px">Open →</span></div>`);
-    $('fl-c-glb').onclick = () => { try { sound.tap(); } catch (e) {} openLB(); }; } } catch (e) {}
-  return r;
-};
+/* The Today-screen leaderboard card was removed: the header Board icon and the History tab open it now. */
 window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
 </script>
+
+    <script>
+      window.flUnlockGameByCode = function (gameId, stage) {
+        try {
+          if (!window.state || !state.maxStageUnlocked) return false;
+          var st = Math.max(1, Number(stage || 1));
+          state.maxStageUnlocked[gameId] = Math.max(state.maxStageUnlocked[gameId] || 0, st);
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderHub === 'function') renderHub();
+          return true;
+        } catch (e) { return false; }
+      };
+    </script>
+
+<!-- =========================================================================
+     v30 · SMOOTH PAGE TRANSITIONS (blur crossfade) + MOTION POLISH
+     Loaded last so it wins over the older motion layers above.
+     ========================================================================= -->
+<style id="fl-motion-v30">
+  :root {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+  }
+
+  /* Incoming page: blur resolves while it rises into place.
+     'backwards' fill: once finished the element returns to its normal style,
+     so no leftover filter/stacking context stays on the page. */
+  @keyframes ptIn {
+    from { opacity: 0; transform: translate3d(0, var(--pt-y, 16px), 0) scale(.985); filter: blur(10px); }
+    60%  { opacity: 1; filter: blur(2px); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  }
+  /* Outgoing page (a frozen copy) dissolves into blur */
+  @keyframes ptOut {
+    from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+    to   { opacity: 0; transform: translate3d(0, calc(var(--pt-y, 16px) * -.5), 0) scale(.99); filter: blur(9px); }
+  }
+  @keyframes ptCard {
+    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.98); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes ptOverlay {
+    from { opacity: 0; filter: blur(8px); }
+    to   { opacity: 1; filter: blur(0); }
+  }
+  @keyframes ptArena {
+    from { opacity: 0; transform: scale(.97); filter: blur(10px); }
+    to   { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+  @keyframes ptSheet {
+    from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.96); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .pt-in {
+    animation: ptIn .42s var(--ease-out) .02s backwards;
+    will-change: transform, opacity, filter;
+  }
+  .pt-ghost {
+    position: fixed;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint style;
+    animation: ptOut .22s cubic-bezier(.4, 0, 1, 1) forwards;
+    will-change: transform, opacity, filter;
+  }
+  .pt-ghost > * { margin: 0 !important; }
+
+  /* Light cascade for cards inside the page that is entering */
+  .pt-in .stagger-card {
+    animation: ptCard .46s var(--ease-out) backwards !important;
+    animation-delay: calc(var(--i, 0) * 32ms + 50ms) !important;
+  }
+
+  /* Modals: whole overlay (dim + sheet) fades out of blur, sheet springs up */
+  .modal-overlay:not(.hidden-layer) {
+    animation: ptOverlay .3s var(--ease-out) both !important;
+  }
+  .modal-overlay:not(.hidden-layer) .modal-sheet {
+    animation: ptSheet .42s var(--ease-spring) both !important;
+  }
+
+  /* Game arena: blur the stage (the arena root keeps filter:none for old WebViews) */
+  #view-arena:not(.hidden-layer) { animation: arenaIn .3s var(--ease-out) both !important; }
+  #view-arena:not(.hidden-layer) #arena-stage { animation: ptArena .38s var(--ease-out) backwards; }
+
+  /* Press feedback: quick down, springy release */
+  .card-interactive, .tactile-btn, .primary-cta, .today-step, .nav-btn, .pill-btn, .settings-theme {
+    transition: transform .28s var(--ease-spring), box-shadow .22s ease, border-color .2s ease,
+                background-color .2s ease, color .2s ease, opacity .2s ease !important;
+  }
+  .card-interactive:active, .tactile-btn:active, .primary-cta:active, .today-step:active,
+  .nav-btn:active, .pill-btn:active, .settings-theme:active {
+    transition-duration: .08s !important;
+  }
+  .nav-btn:active { transform: scale(.92); }
+  .nav-btn { -webkit-tap-highlight-color: transparent; }
+  .nav-btn.nav-active svg { animation: navPop .5s var(--ease-spring); }
+
+  /* Progress bars and rings ease out instead of linear snapping */
+  #daily-goal-bar, #ins-rank-bar, #ins-iq-cal-bar { transition-timing-function: var(--ease-out) !important; }
+
+  /* Keep scroll crisp */
+  #main-shell { -webkit-overflow-scrolling: touch; }
+  @media (prefers-reduced-motion: reduce) {
+    .pt-in, .pt-ghost, .pt-in .stagger-card, .modal-overlay, .modal-sheet, #arena-stage { animation: none !important; }
+    .pt-ghost { display: none !important; }
+  }
+</style>
+
+<script id="fl-motion-v30-js">
+(function () {
+  'use strict';
+  var VIEW_IDS = ['view-hub', 'view-insights', 'view-today', 'view-settings'];
+  var ANIM_CLASSES = ['view-enter', 'slide-blur-right', 'slide-blur-left', 'slide-blur-up'];
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var ghostEl = null, ghostTimer = 0, lastSwitch = 0, cleanTimers = new WeakMap();
+
+  function $(id) { return document.getElementById(id); }
+  function visibleView() {
+    var shell = $('main-shell');
+    if (!shell || shell.classList.contains('hidden-layer')) return null;
+    for (var i = 0; i < VIEW_IDS.length; i++) {
+      var v = $(VIEW_IDS[i]);
+      if (v && !v.classList.contains('hidden-layer') && v.getClientRects().length) return v;
+    }
+    return null;
+  }
+  function dropGhost() {
+    clearTimeout(ghostTimer);
+    if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
+    ghostEl = null;
+  }
+
+  /* Frozen, clipped copy of the page that is leaving. Inserted right AFTER the original so
+     document.getElementById() keeps resolving to the real elements. */
+  function makeGhost(view, dirY) {
+    var r = view.getBoundingClientRect();
+    var top = Math.max(r.top, 0), bottom = Math.min(r.bottom, window.innerHeight);
+    if (bottom - top < 8) return null;
+    var wrap = document.createElement('div');
+    wrap.className = 'pt-ghost';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.cssText = 'left:' + r.left + 'px;top:' + top + 'px;width:' + r.width + 'px;height:' + (bottom - top) + 'px;--pt-y:' + dirY + 'px;';
+    var copy = view.cloneNode(true);
+    ANIM_CLASSES.concat(['pt-in', 'hidden-layer']).forEach(function (c) { copy.classList.remove(c); });
+    copy.style.marginTop = Math.min(r.top, 0) + 'px';
+    copy.style.width = r.width + 'px';
+    copy.style.animation = 'none';
+    copy.querySelectorAll('.stagger-card').forEach(function (n) { n.style.animation = 'none'; });
+    wrap.appendChild(copy);
+    view.parentNode.insertBefore(wrap, view.nextSibling);
+    return wrap;
+  }
+
+  function playIn(el, dirY) {
+    if (!el) return;
+    ANIM_CLASSES.forEach(function (c) { el.classList.remove(c); });
+    el.classList.remove('pt-in');
+    el.style.setProperty('--pt-y', dirY + 'px');
+    var cards = el.querySelectorAll('.stagger-card');
+    for (var i = 0; i < cards.length; i++) cards[i].style.setProperty('--i', Math.min(i, 7));
+    void el.offsetWidth;                       // restart animation
+    el.classList.add('pt-in');
+    clearTimeout(cleanTimers.get(el));
+    cleanTimers.set(el, setTimeout(function () { el.classList.remove('pt-in'); }, 900));
+  }
+
+  /* ---- wrap the tab switcher (outermost layer) ---- */
+  var prevSwitch = window.switchTab;
+  if (typeof prevSwitch !== 'function') return;
+
+  window.switchTab = switchTab = function (tab) {
+    var noMotion = reduce && reduce.matches;
+    var before = visibleView();
+    var sameTab = false;
+    try { sameTab = !!before && typeof v23LastTab !== 'undefined' && v23LastTab === tab; } catch (e) {}
+    var order = ['concentration', 'reflex', 'today', 'memory', 'iq', 'insights', 'settings'];
+    var dir = 0;
+    try { dir = Math.sign(order.indexOf(tab) - order.indexOf(v23LastTab)); } catch (e) {}
+    var dirY = dir < 0 ? -16 : 16;
+
+    dropGhost();
+    var now = Date.now();
+    var ghost = (!noMotion && before && !sameTab && now - lastSwitch > 160) ? makeGhost(before, dirY) : null;
+    lastSwitch = now;
+
+    var ret = prevSwitch.apply(this, arguments);
+
+    var shown = visibleView();
+    if (sameTab) {                                  // tapping the active tab: refresh quietly, no flash
+      if (shown) ANIM_CLASSES.concat(['pt-in']).forEach(function (c) { shown.classList.remove(c); });
+      return ret;
+    }
+    if (!noMotion) {
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+      playIn(shown, dirY);
+    }
+    if (ghost) {
+      ghostEl = ghost;
+      ghostTimer = setTimeout(dropGhost, 380);
+    }
+    return ret;
+  };
+
+  /* ---- Insights sub-tabs (Overview / Progress / History) ---- */
+  document.querySelectorAll('.ins-seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pane = $('ins-pane-' + btn.dataset.insTab);
+      if (pane && !(reduce && reduce.matches)) {
+        var y = pane.classList.contains('slide-blur-left') ? -14 : 14;
+        playIn(pane, y);
+      }
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -15397,6 +15397,11 @@
         _flApplyStateObject(_g ? JSON.parse(_g) : null);   // guest sees only guest data (or a fresh start)
       }
     } catch (e) {}
+    if (typeof syncHeaderMetricsNow === 'function') syncHeaderMetricsNow();
+    if (typeof renderToday === 'function') { try { renderToday(); } catch (e) {} }
+    if (typeof renderHub === 'function') { try { renderHub(); } catch (e) {} }
+    if (typeof renderInsights === 'function') { try { renderInsights(); } catch (e) {} }
+    if (typeof renderSettings === 'function') { try { renderSettings(); } catch (e) {} }
     hideLoginPage();
     updateFLAccountSettingsUI();
   }
@@ -15418,7 +15423,7 @@
           hideLoginPage();
           updateFLAccountSettingsUI();
           // Run first-time setup (Name, Age, Gender & Coach Goal) if this account is brand new
-          setTimeout(function () {
+          var _runNewAccountSetup = function () {
             try {
               if (typeof isProfileComplete === 'function' && !isProfileComplete() && typeof openProfileSetup === 'function') {
                 openProfileSetup(false);
@@ -15426,7 +15431,9 @@
                 openCoachModal();
               }
             } catch (e) {}
-          }, 320);
+          };
+          window.addEventListener('fl-cloud-ready', _runNewAccountSetup, { once: true });
+          setTimeout(_runNewAccountSetup, 800);
           if (fromSettings) {
             if (typeof sound !== 'undefined' && sound.celebrate) sound.celebrate();
             await flAlert('Account Connected', 'Your Google account is now linked and your FocusLab progress is safe.', 'success');
@@ -15533,13 +15540,25 @@
         localStorage.removeItem('fl_user_name');
         localStorage.removeItem('fl_user_uid');
         localStorage.removeItem('fl_guest_data');
+        localStorage.removeItem('focusly_consumer_v9');
         localStorage.removeItem(STORAGE_KEY);   // wipe active save so next user/guest starts clean
         if (typeof defaultState !== 'undefined') {
-          state = JSON.parse(JSON.stringify(defaultState));
+          var _fresh = JSON.parse(JSON.stringify(defaultState));
+          _fresh.stagePassed = {};
+          _fresh.stageBestScore = {};
+          _fresh.stageBestTimeSec = {};
+          _fresh.stageAiTwists = {};
+          _fresh.sessionHistory = [];
+          _fresh.totalCompleted = 0;
+          _fresh.baselineSnapshot = null;
+          _fresh.profile = null;
+          _fresh.onboarded = false;
+          state = _fresh;
         }
         if (typeof syncHeaderMetricsNow === 'function') syncHeaderMetricsNow();
         if (typeof renderToday === 'function') { try { renderToday(); } catch (e) {} }
         if (typeof renderHub === 'function') { try { renderHub(); } catch (e) {} }
+        if (typeof renderInsights === 'function') { try { renderInsights(); } catch (e) {} }
         if (typeof renderSettings === 'function') { try { renderSettings(); } catch (e) {} }
       } catch (e) {}
       updateFLAccountSettingsUI();

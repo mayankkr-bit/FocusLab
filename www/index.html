@@ -19749,6 +19749,660 @@ window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
 })();
 </script>
 
+
+<script id="fl-v19-master-overhaul">
+(function () {
+  if (window.__flv19) return;
+  window.__flv19 = 1;
+
+  // =========================================================================
+  // 1. ENHANCED CSS: WORKING SHOP SKINS/FRAMES/PARTICLES + COACH + INTERIOR
+  // =========================================================================
+  document.head.insertAdjacentHTML('beforeend', `<style id="fl-v19-css">
+    /* ---- FIX 1: SHOP ARENA SKINS (FULL ARENA + TOP BAR + TILES) ---- */
+    [data-arena-skin="carbon"] #view-arena,
+    [data-arena-skin="carbon"] #arena-top-bar {
+      background-color: #090D16 !important;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px) !important;
+      background-size: 14px 14px !important;
+      color: #F8FAFC !important;
+      border-color: #1E293B !important;
+    }
+    [data-arena-skin="carbon"] #view-arena .surface-card {
+      background: #111827 !important;
+      border-color: #334155 !important;
+      color: #F8FAFC !important;
+    }
+    [data-arena-skin="carbon"] #view-arena .tactile-btn {
+      background: #1E293B !important;
+      border-color: #475569 !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 3px 0 #020617 !important;
+    }
+
+    [data-arena-skin="liquid"] #view-arena,
+    [data-arena-skin="liquid"] #arena-top-bar {
+      background: linear-gradient(145deg, #0F172A 0%, #2E1065 52%, #4C0519 100%) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255,255,255,0.16) !important;
+    }
+    [data-arena-skin="liquid"] #view-arena .surface-card {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 10px 28px -6px rgba(0,0,0,0.45) !important;
+    }
+    [data-arena-skin="liquid"] #view-arena .tactile-btn {
+      background: rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.35) !important;
+    }
+
+    [data-arena-skin="paper"] #view-arena,
+    [data-arena-skin="paper"] #arena-top-bar {
+      background-color: #F8F3E6 !important;
+      color: #1C1917 !important;
+      border-color: #E5DCC5 !important;
+    }
+    [data-arena-skin="paper"] #view-arena .surface-card {
+      background: #FFFDF7 !important;
+      border-color: #DFD5BC !important;
+      color: #1C1917 !important;
+    }
+    [data-arena-skin="paper"] #view-arena .tactile-btn {
+      background: #FFFFFF !important;
+      border-color: #D6CBB0 !important;
+      color: #1C1917 !important;
+      box-shadow: 0 3px 0 #D6CBB0 !important;
+    }
+
+    [data-arena-skin="neon"] #view-arena,
+    [data-arena-skin="neon"] #arena-top-bar {
+      background: radial-gradient(circle at 50% 0%, #0C2545 0%, #050814 75%) !important;
+      color: #E0F2FE !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+    [data-arena-skin="neon"] #view-arena .surface-card {
+      background: #0B1222 !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+      color: #F0F9FF !important;
+      box-shadow: 0 0 22px -4px rgba(56, 189, 248, 0.35) !important;
+    }
+    [data-arena-skin="neon"] #view-arena .tactile-btn {
+      background: #0F1C33 !important;
+      border: 1px solid rgba(56, 189, 248, 0.55) !important;
+      color: #7DD3FC !important;
+      box-shadow: 0 3px 0 #020617, 0 0 10px -2px rgba(56, 189, 248, 0.35) !important;
+    }
+
+    /* ---- FIX 2: SHOP AVATAR FRAMES (UNMISTAKABLE RING ON HEADER + COACH + LB) ---- */
+    [data-frame="metallic"] #open-coach-btn,
+    [data-frame="metallic"] .ca-avatar-frame {
+      border: 2.5px solid #CBD5E1 !important;
+      box-shadow: 0 0 0 2px #64748B, 0 0 12px rgba(148, 163, 184, 0.65) !important;
+    }
+    [data-frame="frosted"] #open-coach-btn,
+    [data-frame="frosted"] .ca-avatar-frame {
+      border: 2.5px solid #60A5FA !important;
+      box-shadow: 0 0 0 2px rgba(191, 219, 254, 0.8), 0 0 16px rgba(59, 130, 246, 0.65) !important;
+    }
+    [data-frame="crimson"] #open-coach-btn,
+    [data-frame="crimson"] .ca-avatar-frame {
+      border: 2.5px solid #EF4444 !important;
+      box-shadow: 0 0 0 2px #FBBF24, 0 0 16px rgba(239, 68, 68, 0.8) !important;
+      animation: frameCrimsonPulse 2s ease-in-out infinite !important;
+    }
+
+    /* ---- REDESIGNED COACH ARIA EXECUTIVE CARD ---- */
+    .ca-pro-card {
+      position: relative;
+      overflow: hidden;
+      padding: 15px;
+      border-radius: 22px !important;
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #311026 100%) !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.42) !important;
+      color: #F8FAFC !important;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.55) !important;
+    }
+    .ca-pro-card .text-sub { color: #CBD5E1 !important; }
+    .ca-pro-card .text-mut { color: #94A3B8 !important; }
+    .ca-online-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 8px #34D399;
+      margin-right: 4px;
+    }
+    .ca-quote-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #F1F5F9;
+      font-weight: 600;
+    }
+
+    /* ---- CLEAN SECTION LABEL DIVIDERS ---- */
+    .fl-sec-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-mut);
+      padding: 2px 4px 0;
+    }
+
+    /* ---- INSIGHTS ARCHETYPE & RECORDS ---- */
+    .ins-arch-card {
+      padding: 15px;
+      border-radius: 22px !important;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #3B0764 100%) !important;
+      color: #F8FAFC !important;
+      border: 1.5px solid rgba(167, 139, 250, 0.45) !important;
+    }
+    .ins-rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ins-rec-box {
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+  </style>`);
+
+  const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+  const tap = () => { try { sound.tap(); } catch (e) {} };
+  const softMiss = () => { try { sound.softMiss(); } catch (e) {} };
+  const celebrate = (b) => { try { sound.celebrate(b); } catch (e) {} };
+  const getUserName = () => {
+    const n = state && state.profile && state.profile.name ? String(state.profile.name).trim() : '';
+    return n || '';
+  };
+
+  // =========================================================================
+  // 2. FIX SHOP PARTICLES: FIRE ANYWHERE IN ARENA + LIVE PREVIEW IN SHOP
+  // =========================================================================
+  window.flSpawnParticleFX = function (x, y, forceType) {
+    const fx = forceType || (state.cosmetics && state.cosmetics.equipped && state.cosmetics.equipped.particles) || 'dot';
+    if (fx === 'dot') return;
+    if (fx === 'ripple') {
+      const r = document.createElement('div');
+      r.className = 'fl-ripple-fx';
+      r.style.left = x + 'px'; r.style.top = y + 'px';
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 460);
+      return;
+    }
+    const count = fx === 'shatter' ? 10 : 8;
+    const colors = fx === 'shatter' ? ['#38BDF8', '#A855F7', '#F43F5E', '#34D399'] : ['#EF4444', '#F59E0B', '#FDE047'];
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'fl-ptcl';
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = 26 + Math.random() * 30;
+      const sz = fx === 'shatter' ? 8 : 6.5;
+      p.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${colors[i % colors.length]};--dx:${(Math.cos(ang) * dist).toFixed(1)}px;--dy:${(Math.sin(ang) * dist).toFixed(1)}px;${fx === 'shatter' ? 'border-radius:2px;' : ''}`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 450);
+    }
+  };
+
+  // Trigger particles on any tap inside shop modal (preview) or anywhere inside #view-arena
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#fl-shop-modal [data-buy]')) {
+      const id = e.target.closest('[data-buy]').dataset.buy;
+      if (['sparks', 'ripple', 'shatter'].includes(id)) {
+        window.flSpawnParticleFX(e.clientX, e.clientY, id);
+      }
+      return;
+    }
+    const arena = document.getElementById('view-arena');
+    if (arena && !arena.classList.contains('hidden-layer')) {
+      window.flSpawnParticleFX(e.clientX, e.clientY);
+    }
+  }, { passive: true });
+
+  // =========================================================================
+  // 3. SEPARATE DAILY TOUGH BRAIN AGE EXAM (NEVER ESTIMATED FROM NORMAL GAMES)
+  // =========================================================================
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(s) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h;
+  }
+  const medOf = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const madOf = a => { if (a.length < 2) return 0; const m = medOf(a); return medOf(a.map(v => Math.abs(v - m))) * 1.4826; };
+  const getChronoAge = () => { const a = Number(state.profile && state.profile.age); return (a >= 10 && a <= 95) ? a : null; };
+
+  function getBrainAgeRecord() {
+    const x = state.flx = state.flx || {};
+    if (!x.brainExam || !x.brainExam.parts || x.brainExam.parts.length < 4) return null;
+    return x.brainExam;
+  }
+
+  // Override flGetLiveBrainAge so it NEVER uses normal games — ONLY the dedicated Brain Age Exam
+  window.flGetLiveBrainAge = function () {
+    const rec = getBrainAgeRecord();
+    if (!rec) return null;
+    return {
+      age: rec.age,
+      score: rec.score,
+      ca: getChronoAge(),
+      conf: rec.conf || 94,
+      confLabel: 'Dedicated Exam',
+      blendNote: `Daily Tough Exam (${rec.date || todayStr()})`,
+      hasBattery: true,
+      parts: rec.parts,
+      date: rec.date
+    };
+  };
+
+  // Daily Tough 6-Test Brain Age Battery (seeded by todayStr() so every day has brand-new tough puzzles)
+  const TOUGH_LABELS = {
+    reflex:  '1. Neural Reflex + Decoy Trap',
+    dsst:    '2. High-Speed Symbol Code (20s)',
+    stroop:  '3. Dual-Rule Stroop Conflict',
+    memory:  '4. Reverse Working Memory Span',
+    impulse: '5. Rapid Go / No-Go Brake',
+    logic:   '6. Timed Fluid Logic Deduction'
+  };
+
+  function makeToughTests(rng) {
+    return {
+      reflex(h, done) {
+        let n = 0, ms = [], err = 0, t0 = 0, tm = null, st = 0;
+        h.innerHTML = '<div id="ba-pad" class="fx-pad"></div><div class="fx-c text-sub" id="ba-cap"></div>';
+        const p = h.querySelector('#ba-pad'), c = h.querySelector('#ba-cap');
+        const arm = () => {
+          if (!h.isConnected) return;
+          st = 1; p.className = 'fx-pad'; p.style.background = '#1E293B'; p.textContent = 'Wait for GREEN… (Ignore AMBER)';
+          c.textContent = `Trial ${n + 1}/6 · Tough Decoy Reflex`;
+          const isFake = rng() < 0.35;
+          tm = setTimeout(() => {
+            if (!h.isConnected) return;
+            if (isFake) {
+              st = 3; p.style.background = '#D97706'; p.textContent = 'FAKEOUT — HOLD!';
+              tm = setTimeout(() => { if (h.isConnected && st === 3) { st = 2; p.style.background = '#059669'; p.textContent = 'GREEN — TAP!'; t0 = performance.now(); } }, 420 + rng() * 500);
+            } else {
+              st = 2; p.style.background = '#059669'; p.textContent = 'GREEN — TAP!'; t0 = performance.now();
+            }
+          }, 700 + rng() * 1600);
+        };
+        p.onpointerdown = () => {
+          if (st === 2) {
+            st = 0; const rt = performance.now() - t0;
+            if (rt < 110) { err++; softMiss(); p.textContent = 'Too fast (<110ms)'; setTimeout(arm, 650); return; }
+            ms.push(rt); tap();
+            if (++n >= 6) {
+              const med = medOf(ms), jit = madOf(ms);
+              done(clamp(((520 - med) / 290) * 100 - Math.max(0, (jit - 30) * 0.25) - err * 7), `${Math.round(med)}ms · ±${Math.round(jit)}ms`);
+            } else { p.style.background = '#1E293B'; p.textContent = `${Math.round(rt)} ms`; setTimeout(arm, 520); }
+          } else if (st === 1 || st === 3) {
+            st = 0; clearTimeout(tm); err++; softMiss();
+            p.style.background = '#DC2626'; p.textContent = st === 3 ? 'Fell for AMBER decoy!' : 'Too early!';
+            setTimeout(arm, 750);
+          }
+        };
+        arm();
+      },
+
+      dsst(h, done) {
+        const syms = ['▲', '●', '■', '◆', '★', '✚'].sort(() => rng() - 0.5);
+        const dur = 20000, tStart = performance.now();
+        let hits = 0, err = 0, cur = 0, alive = true;
+        h.innerHTML = `
+          <div class="flex-between" style="margin-top:4px;"><span class="text-sub" style="font-size:11px;font-weight:800;">Daily Scrambled Code</span><span id="ba-t" class="font-num accent-text" style="font-size:12px;font-weight:800;">20.0s</span></div>
+          <div class="ba-dsst-key">${syms.map((s, i) => `<div class="ba-dsst-cell"><div style="font-size:15px;color:var(--accent)">${s}</div><div class="font-num text-sub" style="font-size:11px;">${i + 1}</div></div>`).join('')}</div>
+          <div id="ba-q" class="surface-card flex-center" style="height:82px;font-size:42px;font-weight:800;color:var(--accent);margin-bottom:10px;"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${[1,2,3,4,5,6].map(d => `<button class="tactile-btn font-num" data-d="${d}" style="padding:13px;font-size:18px;font-weight:800;">${d}</button>`).join('')}</div>`;
+        const qEl = h.querySelector('#ba-q'), tEl = h.querySelector('#ba-t');
+        const next = () => { cur = Math.floor(rng() * 6); qEl.textContent = syms[cur]; };
+        h.querySelectorAll('[data-d]').forEach(b => b.onpointerdown = () => { if (!alive) return; if (+b.dataset.d === cur + 1) { hits++; tap(); } else { err++; softMiss(); } next(); });
+        next();
+        const iv = setInterval(() => {
+          if (!h.isConnected) { alive = false; clearInterval(iv); return; }
+          const rem = Math.max(0, dur - (performance.now() - tStart));
+          tEl.textContent = `${(rem / 1000).toFixed(1)}s`;
+          if (rem <= 0) { alive = false; clearInterval(iv); done(clamp((Math.max(0, hits - err * 0.8) / 18) * 100), `${hits} hits (${err} err)`); }
+        }, 80);
+      },
+
+      stroop(h, done) {
+        const C = [['RED', '#DC2626'], ['BLUE', '#2563EB'], ['GREEN', '#059669'], ['AMBER', '#D97706']];
+        let n = 0, ok = 0, rts = [], t0 = 0, ans = 0;
+        h.innerHTML = `<div class="fx-c text-sub" id="ba-cap" style="margin-top:6px"></div><div id="ba-w" class="surface-card flex-center" style="height:104px;font-size:34px;font-weight:800;margin:12px 0;flex-direction:column;"></div><div class="fx-opts">${C.map((c, k) => `<button class="tactile-btn fx-o" data-k="${k}">${c[0]}</button>`).join('')}</div>`;
+        const w = h.querySelector('#ba-w'), cap = h.querySelector('#ba-cap');
+        const next = () => {
+          const a = Math.floor(rng() * 4), b = (a + 1 + Math.floor(rng() * 3)) % 4;
+          const readWord = rng() < 0.35;
+          ans = readWord ? a : b;
+          cap.textContent = `Trial ${n + 1}/12 · ${readWord ? 'DASHED = TAP WORD' : 'SOLID = TAP INK COLOR'}`;
+          w.style.border = readWord ? '2.5px dashed var(--accent)' : '1.5px solid var(--border-soft)';
+          w.innerHTML = `<span style="color:${C[b][1]}">${C[a][0]}</span><span class="text-mut" style="font-size:9.5px;margin-top:4px;">${readWord ? 'TAP WORD' : 'TAP INK'}</span>`;
+          t0 = performance.now();
+        };
+        h.querySelectorAll('.fx-o').forEach(b => b.onpointerdown = () => {
+          const dt = performance.now() - t0;
+          if (+b.dataset.k === ans) { ok++; rts.push(dt); tap(); } else softMiss();
+          if (++n >= 12) { const m = rts.length ? medOf(rts) : 1500; done(clamp((ok / 12) * 65 + clamp(((1450 - m) / 850) * 100) * 0.35), `${ok}/12 · ${Math.round(m)}ms`); }
+          else next();
+        });
+        next();
+      },
+
+      memory(h, done) {
+        let L = 3, seq = [], idx = 0, best = 2, strikes = 0, lock = true;
+        h.innerHTML = `<div class="fx-c text-sub" id="ba-cap" style="margin-top:6px"></div><div class="fx-grid">${[...Array(9)].map((_, k) => `<button class="fx-tile" data-k="${k}"></button>`).join('')}</div>`;
+        const tl = [...h.querySelectorAll('.fx-tile')], c = h.querySelector('#ba-cap'), wait = t => new Promise(z => setTimeout(z, t));
+        async function round() {
+          lock = true; idx = 0; seq = [...Array(L)].map(() => Math.floor(rng() * 9));
+          c.innerHTML = `Watch ${L} flashes · Recall in <strong class="accent-text">REVERSE</strong>`;
+          await wait(500);
+          for (const k of seq) { if (!h.isConnected) return; tl[k].classList.add('on'); tap(); await wait(310); tl[k].classList.remove('on'); await wait(130); }
+          c.innerHTML = `Tap in <strong class="accent-text">REVERSE</strong> order (${L} tiles)`; lock = false;
+        }
+        tl.forEach(b => b.onpointerdown = () => {
+          if (lock) return; const k = +b.dataset.k;
+          b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 130);
+          if (k !== seq[seq.length - 1 - idx]) {
+            lock = true; softMiss(); strikes++;
+            if (strikes >= 2) done(clamp(((best - 2) / 5) * 100), `Reverse Span ${best}`);
+            else { c.textContent = '1 strike — retrying length ' + L; setTimeout(round, 620); }
+            return;
+          }
+          tap();
+          if (++idx === L) { best = L; L++; lock = true; if (L > 7) { done(100, 'Reverse Span 7'); return; } c.textContent = `Cleared Reverse ${best}!`; setTimeout(round, 520); }
+        });
+        round();
+      },
+
+      impulse(h, done) {
+        let n = 0, tot = 15, goH = 0, goT = 0, ngOk = 0, ngT = 0, rts = [], isGo = true, tapped = false, t0 = 0;
+        h.innerHTML = `<div class="fx-c text-sub" id="ba-cap" style="margin-top:6px">Tap GREEN circle · BRAKE on RED square</div><div id="ba-gng" class="ba-gng-pad surface-card">Ready…</div>`;
+        const pad = h.querySelector('#ba-gng'), cap = h.querySelector('#ba-cap');
+        pad.onpointerdown = () => {
+          if (tapped || n === 0 || n > tot) return;
+          tapped = true;
+          if (isGo) { goH++; rts.push(performance.now() - t0); tap(); pad.style.transform = 'scale(0.95)'; }
+          else { softMiss(); pad.textContent = 'TRAP! Brake on RED'; }
+        };
+        function step() {
+          if (!h.isConnected) return;
+          if (n > 0 && !isGo && !tapped) ngOk++;
+          if (n >= tot) {
+            const m = rts.length ? medOf(rts) : 700;
+            done(clamp(((goT ? goH / goT : 1) * 0.4 + (ngT ? ngOk / ngT : 1) * 0.45) * 100 + clamp(((680 - m) / 380) * 100) * 0.15), `${goH}/${goT} Go · ${ngOk}/${ngT} Brake`);
+            return;
+          }
+          n++; tapped = false; pad.style.transform = 'scale(1)';
+          isGo = rng() < 0.68; if (isGo) goT++; else ngT++;
+          cap.textContent = `Signal ${n}/${tot} · Fast Brake Test`;
+          pad.style.background = isGo ? '#059669' : '#DC2626'; pad.style.color = '#FFF';
+          pad.innerHTML = isGo ? '<div style="width:66px;height:66px;border-radius:50%;background:#FFF;"></div><div style="margin-top:8px;font-size:13px;">GO — TAP!</div>' : '<div style="width:62px;height:62px;border-radius:10px;background:#FFF;"></div><div style="margin-top:8px;font-size:13px;">NO-GO — HOLD!</div>';
+          t0 = performance.now();
+          setTimeout(() => { pad.style.background = 'var(--bg-subtle)'; pad.innerHTML = ''; setTimeout(step, 220 + rng() * 240); }, 680);
+        }
+        setTimeout(step, 650);
+      },
+
+      logic(h, done) {
+        const R = n => Math.floor(rng() * n);
+        const gen = () => {
+          const t = R(5), a = 2 + R(7), d = 3 + R(6), e = 2 + R(5), g = 2 + R(2);
+          const s = [a, a + e];
+          for (let i = 0; i < 6; i++) s[i] = t === 0 ? a + d * i : t === 1 ? a * g ** i : t === 2 ? (a + i) ** 2 : t === 3 ? (i ? s[i - 1] + (i % 2 ? d : e) : a) : (i < 2 ? [a, a + e][i] : s[i - 1] + s[i - 2]);
+          const x = s[5], o = new Set([x]); while (o.size < 4) o.add(x + (R(11) - 5) || x + 6);
+          return { q: s.slice(0, 5).join(', ') + ', ?', x, o: [...o].sort(() => rng() - 0.5) };
+        };
+        let n = 0, ok = 0, rts = [], t0 = 0, q;
+        const show = () => {
+          q = gen(); t0 = performance.now();
+          h.innerHTML = `<div class="fx-c text-sub" style="margin-top:6px">Daily Fluid Logic · ${n + 1}/6</div><div class="fx-word font-num" style="font-size:24px;margin:16px 0;">${q.q}</div><div class="fx-opts">${q.o.map(v => `<button class="tactile-btn fx-o font-num" data-v="${v}">${v}</button>`).join('')}</div>`;
+          h.querySelectorAll('.fx-o').forEach(b => b.onpointerdown = () => {
+            const dt = performance.now() - t0;
+            if (+b.dataset.v === q.x) { ok++; rts.push(dt); tap(); } else softMiss();
+            if (++n >= 6) { const m = rts.length ? medOf(rts) : 8000; done(clamp((ok / 6) * 82 + clamp(((9000 - m) / 6500) * 100) * 0.18), `${ok}/6 · ${(m / 1000).toFixed(1)}s`); }
+            else show();
+          });
+        };
+        show();
+      }
+    };
+  }
+
+  function getOv() {
+    let o = document.getElementById('flx');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'flx'; o.className = 'modal-overlay'; o.style.zIndex = 122;
+      o.innerHTML = '<div class="fx-sheet surface-card"><div id="flx-b"></div></div>';
+      document.body.appendChild(o);
+    }
+    return document.getElementById('flx-b');
+  }
+  function closeOv() { const o = document.getElementById('flx'); if (o) o.remove(); try { renderToday(); } catch (e) {} }
+
+  window.flOpenBrainAgeExam = function () {
+    const b = getOv();
+    const rec = getBrainAgeRecord();
+    const dStr = todayStr();
+    const uName = getUserName();
+    b.innerHTML = `
+      <div class="accent-text fx-k">Dedicated Brain Age Exam · ${dStr}</div>
+      <h2 style="font-size:20px;font-weight:800;margin:4px 0 8px;">${uName ? `${uName}'s ` : ''}Daily Tough Brain Age Test</h2>
+      <p class="text-sub" style="font-size:12px;line-height:1.5;margin:0 0 10px;">
+        <strong>100% separate from normal games.</strong> Every day generates a fresh, tough 6-test clinical battery: Decoy Reflex, Scrambled Symbol Code, Dual-Rule Stroop, Reverse Memory, Go/No-Go Brake, and Fluid Logic.
+      </p>
+      ${rec ? `<div style="padding:9px 11px;border-radius:12px;background:var(--bg-subtle);font-size:11.5px;font-weight:700;margin-bottom:10px;">Last Exam (${rec.date}): <strong class="accent-text font-num">${rec.age} yrs</strong> · Score ${rec.score}/100</div>` : ''}
+      <button id="ba19-start" class="primary-cta" style="width:100%;padding:12px;font-size:13px;">Start Today's Tough Exam →</button>
+      <button id="ba19-cancel" class="tactile-btn" style="width:100%;padding:11px;font-size:12.5px;margin-top:8px;">Cancel</button>
+    `;
+    document.getElementById('ba19-start').onclick = () => {
+      tap();
+      const rng = mulberry32(hashStr('FL_TOUGH_BA_' + dStr));
+      const tests = makeToughTests(rng);
+      const order = ['reflex', 'dsst', 'stroop', 'memory', 'impulse', 'logic'];
+      const res = [];
+      let i = 0;
+      const runNext = () => {
+        const box = getOv();
+        if (i >= order.length) {
+          const w = { dsst: 0.22, reflex: 0.20, memory: 0.18, stroop: 0.16, logic: 0.14, impulse: 0.10 };
+          let ws = 0, wt = 0;
+          res.forEach(p => { const ww = w[p.k] || 0.15; ws += p.s * ww; wt += ww; });
+          const score = Math.round(ws / wt);
+          const ca = getChronoAge();
+          const base = ca !== null ? ca : 25;
+          const expected = base <= 26 ? (68 + Math.min(7, (base - 14) * 0.6)) : Math.max(46, 75 - (base - 26) * 0.38);
+          const age = Math.round(clamp(base + (expected - score) * 0.44, Math.max(15, base - 16), Math.min(86, base + 22)));
+          const x = state.flx = state.flx || {};
+          x.brainExam = { age, score, ca, conf: ca ? 96 : 86, date: dStr, ts: Date.now(), parts: res };
+          x.brain = x.brainExam;
+          x.hist = x.hist || []; x.hist.push({ age, ts: Date.now() });
+          saveState();
+          celebrate(true);
+          const dl = ca !== null ? age - ca : null;
+          box.innerHTML = `
+            <div style="text-align:center;">
+              <div class="accent-text fx-k">Dedicated Exam Complete · ${dStr}</div>
+              <div class="font-num" style="font-size:50px;font-weight:800;line-height:1.05;margin:6px 0 2px;background:linear-gradient(135deg,var(--accent),#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;">${age} <span style="font-size:18px;">yrs</span></div>
+              <div style="font-size:12px;font-weight:800;color:${dl !== null && dl <= 0 ? 'var(--emerald)' : 'var(--amber)'};margin-bottom:10px;">
+                ${dl === null ? 'Set your real age in Settings to compare' : (dl < 0 ? `${-dl} yrs younger than your age!` : (dl === 0 ? 'Exact match to your real age' : `${dl} yrs above your age`))}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+              ${res.map(p => `<div><div class="flex-between" style="font-size:11px;font-weight:800;margin-bottom:3px;"><span>${TOUGH_LABELS[p.k]}</span><span class="font-num text-sub">${p.d} · <strong style="color:var(--accent)">${p.s}</strong></span></div><div class="fx-bar"><i style="width:${clamp(p.s, 4, 100)}%"></i></div></div>`).join('')}
+            </div>
+            <button id="ba19-done" class="primary-cta" style="width:100%;padding:12px;font-size:13px;">Save Brain Age</button>
+          `;
+          box.querySelector('#ba19-done').onclick = closeOv;
+          return;
+        }
+        const k = order[i];
+        box.innerHTML = `
+          <div class="flex-between" style="margin-bottom:6px;"><span class="accent-text fx-k">${TOUGH_LABELS[k]}</span><span class="text-sub fx-k">${i + 1}/6 · <a id="ba19-q" style="cursor:pointer;text-decoration:underline;">Quit</a></span></div>
+          <div style="height:4px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${Math.round((i / 6) * 100)}%;background:var(--accent);"></div></div>
+          <div id="ba19-st"></div>`;
+        box.querySelector('#ba19-q').onclick = closeOv;
+        tests[k](box.querySelector('#ba19-st'), (s, d) => { res.push({ k, s: Math.round(s), d }); i++; setTimeout(runNext, 400); });
+      };
+      runNext();
+    };
+    document.getElementById('ba19-cancel').onclick = closeOv;
+  };
+
+  // =========================================================================
+  // 4. REDESIGNED COACH ARIA CARD (WITH SET NAME COACHING) + CLEAN TODAY TAB
+  // =========================================================================
+  function upgradeCoachAndTodayInterior() {
+    const tv = document.getElementById('view-today');
+    if (!tv) return;
+    const uName = getUserName();
+    const rec = typeof getCoachRecommendation === 'function' ? getCoachRecommendation() : null;
+    const w = typeof ensureDailyWarmup === 'function' ? ensureDailyWarmup() : { drills: [], completed: [] };
+    const wDone = w.completed.filter(Boolean).length;
+    const wTot = w.drills.length || 6;
+    const hist = state.sessionHistory || [];
+    const avgAcc = hist.length ? Math.round(hist.slice(-8).reduce((a, r) => a + (r.accuracyPct || 0), 0) / Math.min(8, hist.length)) : 0;
+
+    const coachLine = !uName
+      ? `Tap "Set Name" so I can coach you personally. Today's 6-game routine is ${wDone}/${wTot} complete.`
+      : hist.length === 0
+        ? `Hey ${uName}! Ready to sharpen your mind? Start with ${rec ? rec.game.title : 'Schulte Grid'} to build your baseline.`
+        : `${uName}, your recent accuracy is ${avgAcc}%. ${wDone < wTot ? `Finish ${wTot - wDone} more routine drill(s)` : 'Daily routine crushed!'} — next up: ${rec ? rec.game.title : 'your next stage'}.`;
+
+    const oldCoach = tv.querySelector('#today-coach');
+    const proCard = document.createElement('div');
+    proCard.id = 'today-coach';
+    proCard.className = 'surface-card ca-pro-card';
+    proCard.innerHTML = `
+      <div class="flex-between" style="gap:10px;">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+          <div class="ca-avatar-frame flex-center" style="width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0;">
+            ${typeof getCoachAvatarSVG === 'function' ? getCoachAvatarSVG(44, wDone >= wTot ? 'celebrate' : 'happy') : ''}
+          </div>
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FCA5A5;"><span class="ca-online-dot"></span>Coach Aria</span>
+              <span class="font-num" style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(52,211,153,0.18);color:#34D399;">${wDone}/${wTot} ROUTINE</span>
+            </div>
+            <div style="font-size:14.5px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${uName ? `Coaching ${uName}` : 'Personal Brain Coach'}
+            </div>
+          </div>
+        </div>
+        <button type="button" id="ca-name-btn" class="pill-btn" style="padding:5px 9px;font-size:10px;font-weight:800;background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.22);flex-shrink:0;">${uName ? 'Profile' : 'Set Name'}</button>
+      </div>
+      <div class="ca-quote-box">“${coachLine}”</div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button type="button" id="ca-train-pick" class="primary-cta" style="padding:9px;font-size:11.5px;">Train ${rec ? rec.game.title.split(' ')[0] : 'Now'} →</button>
+        <button type="button" id="ca-open-hub" class="tactile-btn" style="padding:9px;font-size:11.5px;background:rgba(255,255,255,0.10);color:#FFF;border-color:rgba(255,255,255,0.2);box-shadow:none;">Coach Settings</button>
+      </div>
+    `;
+    proCard.querySelector('#ca-train-pick').onclick = () => {
+      if (rec) { activeWarmupIndex = -1; currentTab = rec.game.section; updateNavUI(); openPreGameBriefing(rec.game, rec.stage); }
+    };
+    proCard.querySelector('#ca-open-hub').onclick = () => { if (typeof openCoachModal === 'function') openCoachModal(); };
+    proCard.querySelector('#ca-name-btn').onclick = () => {
+      const btn = document.getElementById('settings-profile-btn');
+      if (btn) btn.click(); else if (typeof openSettings === 'function') openSettings();
+    };
+    if (oldCoach) oldCoach.replaceWith(proCard);
+  }
+
+  // =========================================================================
+  // 5. UPGRADE INSIGHTS: COGNITIVE ARCHETYPE + PERSONAL RECORDS TROPHY SHELF
+  // =========================================================================
+  function injectInsightsUpgrades() {
+    const ovPane = document.getElementById('ins-pane-overview');
+    if (!ovPane) return;
+    let card = ovPane.querySelector('#ins-archetype-card');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'ins-archetype-card';
+      card.className = 'surface-card ins-arch-card';
+      ovPane.insertBefore(card, ovPane.firstChild);
+    }
+    const hist = state.sessionHistory || [];
+    const uName = getUserName();
+    const bySec = { concentration: [], reflex: [], memory: [], iq: [] };
+    hist.forEach(r => { if (bySec[r.section]) bySec[r.section].push(r.scorePts || 0); });
+    const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+    const sc = { concentration: avg(bySec.concentration), reflex: avg(bySec.reflex), memory: avg(bySec.memory), iq: avg(bySec.iq) };
+    const topSec = Object.entries(sc).sort((a, b) => b[1] - a[1])[0];
+    const archMap = {
+      concentration: { title: 'Precision Sniper', desc: 'High visual steadiness and deep distraction control.' },
+      reflex:        { title: 'Lightning Tactician', desc: 'Rapid neural conduction and sharp impulse control.' },
+      memory:        { title: 'Memory Architect', desc: 'Strong mental workspace and spatial retention.' },
+      iq:            { title: 'Logic Strategist', desc: 'Fast fluid deduction and abstract pattern mastery.' }
+    };
+    const arch = hist.length >= 2 && topSec[1] > 0 ? archMap[topSec[0]] : { title: 'Emerging Mind', desc: 'Complete 2+ drills across pillars to unlock your Cognitive Archetype.' };
+    const rts = hist.filter(r => r.reactionMs > 100).map(r => r.reactionMs);
+    const bestRt = rts.length ? Math.min(...rts) + 'ms' : '--';
+    const bestScore = hist.length ? Math.max(...hist.map(r => r.scorePts || 0)) + ' PTS' : '--';
+    const bestAcc = hist.length ? Math.max(...hist.map(r => r.accuracyPct || 0)).toFixed(0) + '%' : '--';
+    const ba = window.flGetLiveBrainAge();
+
+    card.innerHTML = `
+      <div class="flex-between" style="gap:8px;">
+        <div>
+          <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#C4B5FD;">${uName ? `${uName}'s ` : ''}Cognitive Archetype</div>
+          <h3 style="margin:3px 0 0;font-size:19px;font-weight:800;">${arch.title}</h3>
+        </div>
+        <span class="font-num" style="padding:4px 9px;border-radius:999px;background:rgba(167,139,250,0.22);color:#DDD6FE;font-size:10px;font-weight:800;">${hist.length} Runs</span>
+      </div>
+      <p style="font-size:11px;color:#CBD5E1;margin:5px 0 0;line-height:1.4;">${arch.desc}</p>
+      <div class="ins-rec-grid">
+        <div class="ins-rec-box"><div style="font-size:8.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;">Fastest Reflex</div><div class="font-num" style="font-size:15px;font-weight:800;color:#34D399;margin-top:2px;">${bestRt}</div></div>
+        <div class="ins-rec-box"><div style="font-size:8.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;">Peak Score</div><div class="font-num" style="font-size:15px;font-weight:800;color:#FBBF24;margin-top:2px;">${bestScore}</div></div>
+        <div class="ins-rec-box"><div style="font-size:8.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;">Best Accuracy</div><div class="font-num" style="font-size:15px;font-weight:800;color:#60A5FA;margin-top:2px;">${bestAcc}</div></div>
+        <div class="ins-rec-box"><div style="font-size:8.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;">Exam Brain Age</div><div class="font-num" style="font-size:15px;font-weight:800;color:#F472B6;margin-top:2px;">${ba ? `${ba.age} yrs` : 'Untested'}</div></div>
+      </div>
+    `;
+  }
+
+  // Hook renderToday & renderInsights
+  if (typeof renderToday === 'function') {
+    const _origRTV19 = renderToday;
+    renderToday = function () {
+      const r = _origRTV19.apply(this, arguments);
+      try { upgradeCoachAndTodayInterior(); } catch (e) {}
+      return r;
+    };
+  }
+  if (typeof renderInsights === 'function') {
+    const _origRIV19 = renderInsights;
+    renderInsights = function () {
+      const r = _origRIV19.apply(this, arguments);
+      try { injectInsightsUpgrades(); } catch (e) {}
+      return r;
+    };
+  }
+  setTimeout(() => {
+    try { upgradeCoachAndTodayInterior(); } catch (e) {}
+    try { injectInsightsUpgrades(); } catch (e) {}
+  }, 420);
+})();
+</script>
+
 <!-- =========================================================================
      v30 · SMOOTH PAGE TRANSITIONS (blur crossfade) + MOTION POLISH
      Loaded last so it wins over the older motion layers above.

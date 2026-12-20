@@ -20322,20 +20322,85 @@ window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
           }
         }[k];
 
-        const startRoundNow = () => {
-          const liveBox = getOv();
-          liveBox.innerHTML = `
-            <div class="flex-between" style="margin-bottom:6px;"><span class="accent-text fx-k">${TOUGH_LABELS[k]}</span><span class="text-sub fx-k">${i + 1}/6 · <a id="ba19-q" style="cursor:pointer;text-decoration:underline;">Quit</a></span></div>
-            <div style="height:4px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${Math.round((i / 6) * 100)}%;background:var(--accent);"></div></div>
-            <div id="ba19-st"></div>`;
-          liveBox.querySelector('#ba19-q').onclick = closeOv;
-          tests[k](liveBox.querySelector('#ba19-st'), (s, d) => { res.push({ k, s: Math.round(s), d }); i++; setTimeout(runNext, 400); });
+        const SHORT_RULE = {
+          reflex:  'Wait on dark · Ignore AMBER · Tap on GREEN (PC: Space)',
+          dsst:    'Find the big symbol in the top key & tap its number 1–6 (PC: 1–6)',
+          stroop:  'SOLID border = Tap INK COLOR · DASHED = Tap WORD (PC: 1–4)',
+          memory:  'Watch red flashes · Tap tiles back in REVERSE order (PC: 1–9)',
+          impulse: 'Tap GREEN circle · Do NOT tap RED square (PC: Space)',
+          logic:   'Find the pattern in the sequence & pick the next number (PC: 1–4)'
+        }[k];
+
+        const detachKey = () => {
+          if (window.__ba19KeyHandler) {
+            window.removeEventListener('keydown', window.__ba19KeyHandler);
+            window.__ba19KeyHandler = null;
+          }
         };
 
-        // Show clear "How to Play" screen BEFORE every round starts
+        const startRoundNow = () => {
+          detachKey();
+          const liveBox = getOv();
+          liveBox.innerHTML = `
+            <div class="flex-between" style="margin-bottom:6px;gap:6px;">
+              <span class="accent-text fx-k">${TOUGH_LABELS[k]}</span>
+              <span class="text-sub fx-k" style="display:flex;align-items:center;gap:8px;">
+                <a id="ba19-help-toggle" style="cursor:pointer;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;text-decoration:none;">? Manual</a>
+                <span>${i + 1}/6</span>
+                <a id="ba19-q" style="cursor:pointer;text-decoration:underline;">Quit</a>
+              </span>
+            </div>
+            <div style="height:4px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${Math.round((i / 6) * 100)}%;background:var(--accent);"></div></div>
+            <div style="padding:7px 10px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--border-accent);font-size:11px;font-weight:700;color:var(--text-main);margin-bottom:8px;line-height:1.35;">
+              <strong class="accent-text">How to play:</strong> ${SHORT_RULE}
+            </div>
+            <div id="ba19-inline-manual" style="display:none;padding:10px 11px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-soft);margin-bottom:8px;font-size:11px;line-height:1.4;">
+              <div style="font-weight:800;margin-bottom:4px;">${HOW_TO.icon} ${HOW_TO.goal}</div>
+              <ol style="margin:0;padding-left:17px;display:flex;flex-direction:column;gap:3px;">${HOW_TO.steps.map(st => `<li>${st}</li>`).join('')}</ol>
+            </div>
+            <div id="ba19-st"></div>`;
+          liveBox.querySelector('#ba19-q').onclick = () => { detachKey(); closeOv(); };
+          liveBox.querySelector('#ba19-help-toggle').onclick = () => {
+            const m = liveBox.querySelector('#ba19-inline-manual');
+            if (m) m.style.display = m.style.display === 'none' ? 'block' : 'none';
+          };
+
+          // PC Keyboard support for Brain Age Exam rounds
+          window.__ba19KeyHandler = (ev) => {
+            const stBox = document.getElementById('ba19-st');
+            if (!stBox || !stBox.isConnected) { detachKey(); return; }
+            if (ev.key === 'Escape') { detachKey(); closeOv(); return; }
+            if ((k === 'reflex' || k === 'impulse') && (ev.code === 'Space' || ev.key === 'Enter')) {
+              ev.preventDefault();
+              const pad = stBox.querySelector('#ba-pad, #ba-gng');
+              if (pad) pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            } else if (k === 'dsst' && ev.key >= '1' && ev.key <= '6') {
+              const btn = stBox.querySelector(`[data-d="${ev.key}"]`);
+              if (btn) btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            } else if ((k === 'stroop' || k === 'logic') && ev.key >= '1' && ev.key <= '4') {
+              const btns = stBox.querySelectorAll('.fx-o');
+              const btn = btns[Number(ev.key) - 1];
+              if (btn) btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            } else if (k === 'memory' && ev.key >= '1' && ev.key <= '9') {
+              const btn = stBox.querySelector(`.fx-tile[data-k="${Number(ev.key) - 1}"]`);
+              if (btn) btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            }
+          };
+          window.addEventListener('keydown', window.__ba19KeyHandler);
+
+          tests[k](liveBox.querySelector('#ba19-st'), (s, d) => {
+            detachKey();
+            res.push({ k, s: Math.round(s), d });
+            i++;
+            setTimeout(runNext, 400);
+          });
+        };
+
+        // Show clear "How to Play" manual screen BEFORE every round starts
+        detachKey();
         box.innerHTML = `
           <div class="flex-between" style="margin-bottom:6px;">
-            <span class="accent-text fx-k">Round ${i + 1} of 6 · How to Play</span>
+            <span class="accent-text fx-k">Round ${i + 1} of 6 · How to Play Manual</span>
             <span class="text-sub fx-k"><a id="ba19-q" style="cursor:pointer;text-decoration:underline;">Quit</a></span>
           </div>
           <div style="height:4px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;margin-bottom:12px;">
@@ -20356,8 +20421,17 @@ window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
           </div>
           <button type="button" id="ba19-go-round" class="primary-cta" style="width:100%;padding:12px;font-size:13px;">Start Round ${i + 1} →</button>
         `;
-        box.querySelector('#ba19-q').onclick = closeOv;
-        box.querySelector('#ba19-go-round').onclick = () => { tap(); startRoundNow(); };
+        box.querySelector('#ba19-q').onclick = () => { detachKey(); closeOv(); };
+        const readyAt = Date.now() + 380;
+        const goBtn = box.querySelector('#ba19-go-round');
+        goBtn.onclick = () => { if (Date.now() < readyAt) return; tap(); startRoundNow(); };
+        window.__ba19KeyHandler = (ev) => {
+          if (ev.key === 'Enter' || ev.code === 'Space') {
+            ev.preventDefault();
+            if (Date.now() >= readyAt) { tap(); startRoundNow(); }
+          } else if (ev.key === 'Escape') { detachKey(); closeOv(); }
+        };
+        window.addEventListener('keydown', window.__ba19KeyHandler);
       };
       runNext();
     };
@@ -20495,6 +20569,98 @@ window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
     try { upgradeCoachAndTodayInterior(); } catch (e) {}
     try { injectInsightsUpgrades(); } catch (e) {}
   }, 420);
+})();
+</script>
+
+
+<script id="fl-v20-pc-desktop-download">
+(function () {
+  if (window.__flv20pc) return;
+  window.__flv20pc = 1;
+
+  // Desktop hover/cursor polish & responsive modal width
+  document.head.insertAdjacentHTML('beforeend', `<style id="fl-v20-pc-css">
+    @media (min-width: 860px) {
+      .fx-sheet { max-width: 520px !important; padding: 24px !important; }
+      .fx-pad { min-height: 180px !important; cursor: pointer !important; }
+      .fx-tile, .fx-o, .tactile-btn, .primary-cta, .pill-btn { cursor: pointer !important; }
+      .pc-kbd-hint { display: inline-flex !important; }
+    }
+    .pc-kbd-hint { display: none; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: var(--bg-subtle); color: var(--text-sub); border: 1px solid var(--border-soft); }
+  </style>`);
+
+  // Register Service Worker when hosted over https/localhost so Chrome/Edge offer native PC App install
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('fl-pc-install-btn');
+    if (btn) btn.textContent = '💻 Install FocusLab PC App';
+  });
+
+  window.flInstallPCApp = async function () {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      return;
+    }
+    // Fallback: offer 1-click browser install instructions or standalone offline download
+    const isDesktop = window.innerWidth >= 860;
+    const msg = isDesktop
+      ? 'To install FocusLab as a standalone PC App:\n\n1. In Chrome or Edge, click the Install icon (⊕) in the right side of the address bar (or Menu ⋮ → Cast, save, and share → Install FocusLab).\n2. Or click "Download Offline PC Copy (.html)" to save FocusLab directly to your computer!'
+      : 'Open FocusLab on your Windows/Mac/Linux browser (Chrome or Edge) and tap the Install icon (⊕) in the address bar — or use "Download Offline PC Copy (.html)" below!';
+    alert(msg);
+  };
+
+  window.flDownloadOfflinePC = function () {
+    try {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'FocusLab-PC-App.html';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 600);
+    } catch (e) {
+      alert('Download failed on this WebView. Open FocusLab in Chrome/Edge on PC to download.');
+    }
+  };
+
+  function injectPCInstallCard() {
+    const vs = document.getElementById('view-settings');
+    if (!vs || document.getElementById('fl-pc-app-card')) return;
+    const card = document.createElement('div');
+    card.id = 'fl-pc-app-card';
+    card.className = 'surface-card';
+    card.style.cssText = 'padding:14px;border-radius:20px;border-color:var(--border-accent);';
+    card.innerHTML = `
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;" class="accent-text">PC &amp; Desktop App</div>
+        <span class="font-num text-mut" style="font-size:9.5px;font-weight:800;">Build v13</span>
+      </div>
+      <div style="font-size:13px;font-weight:800;">Run FocusLab on Windows, Mac &amp; Linux</div>
+      <div class="text-sub" style="font-size:11px;margin:3px 0 10px;line-height:1.42;">
+        Full desktop sidebar, wide dual-column arena, and keyboard controls (<strong>1–6</strong> tabs, <strong>Space/Enter</strong> reflex, <strong>1–9</strong> grids).
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <button type="button" id="fl-pc-install-btn" onclick="window.flInstallPCApp()" class="primary-cta" style="width:100%;padding:11px;font-size:12.5px;">💻 Install as PC Desktop App</button>
+        <button type="button" onclick="window.flDownloadOfflinePC()" class="pill-btn" style="width:100%;padding:10px;font-size:12px;font-weight:800;">⬇ Download Offline PC Copy (.html)</button>
+      </div>
+    `;
+    vs.appendChild(card);
+  }
+
+  setTimeout(injectPCInstallCard, 500);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#open-settings-btn')) setTimeout(injectPCInstallCard, 80);
+  });
 })();
 </script>
 

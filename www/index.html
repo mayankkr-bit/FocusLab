@@ -102,9 +102,23 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Taps stay clean on controls and the game arena, but normal text (results, reports, settings) can be selected/copied */
-    button, .card-interactive, #view-arena, #bottom-nav, #top-header { user-select: none; -webkit-user-select: none; }
-    input, textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
+    /* App-wide anti-copy & anti-selection (form inputs remain typeable) */
+    *, *::before, *::after {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-user-drag: none !important;
+    }
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: none !important;
+    }
+    ::selection { background: transparent; color: inherit; }
+    input::selection, textarea::selection { background: var(--accent-soft); color: var(--text-main); }
+    @media print { body { display: none !important; } }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     html, body {
@@ -24739,6 +24753,60 @@ window.FocusLabSocial = { openLB, askName, claim, beforeDelete };
     };
     setTimeout(tryPostBoot, 2200);
   }, 600);
+})();
+</script>
+
+
+<script id="fl-no-copy-js">
+(function () {
+  'use strict';
+  if (window.__flNoCopy) return;
+  window.__flNoCopy = 1;
+
+  const isField = (el) => !!(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'));
+  const block = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return false;
+  };
+
+  // Block copy & cut everywhere (even inside inputs)
+  ['copy', 'cut'].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      try { if (e.clipboardData) e.clipboardData.setData('text/plain', ''); } catch (_) {}
+      return block(e);
+    }, true);
+  });
+
+  // Block long-press context menu (Android/iOS), right-click menu & drag-out
+  document.addEventListener('contextmenu', block, true);
+  document.addEventListener('dragstart', block, true);
+
+  // Block text selection start everywhere outside form inputs
+  document.addEventListener('selectstart', (e) => {
+    if (isField(e.target)) return;
+    return block(e);
+  }, true);
+
+  // Clear any accidental non-input selection immediately
+  document.addEventListener('selectionchange', () => {
+    try {
+      const ae = document.activeElement;
+      if (isField(ae)) return;
+      const sel = window.getSelection && window.getSelection();
+      if (sel && sel.rangeCount > 0 && String(sel).length > 0) sel.removeAllRanges();
+    } catch (_) {}
+  }, true);
+
+  // Block keyboard copy, cut, select-all, save, print, view-source & DevTools shortcuts
+  document.addEventListener('keydown', (e) => {
+    const k = String(e.key || '').toLowerCase();
+    const mod = e.ctrlKey || e.metaKey;
+    if (k === 'f12') return block(e);
+    if (mod && (k === 'c' || k === 'x' || k === 'u' || k === 's' || k === 'p')) return block(e);
+    if (mod && k === 'a' && !isField(e.target)) return block(e);
+    if (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) return block(e);
+  }, true);
 })();
 </script>
 

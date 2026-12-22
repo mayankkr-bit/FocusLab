@@ -1,33 +1,17 @@
 {
   "name": "FocusLab: Focus & Brain Trainer",
   "short_name": "FocusLab",
-  "description": "Focus, reflexes, memory, logic, Boss Weeks, Seasonal Events, and streak tracking.",
+  "description": "Cognitive training app with 40 drills, automatic Adaptive Difficulty, Practice Mode, Shining Badges, and Phone OS Reminders.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone"
-  ],
   "background_color": "#0F172A",
   "theme_color": "#DC2626",
-  "orientation": "any",
+  "orientation": "portrait",
   "categories": [
     "education",
     "productivity",
     "games"
-  ],
-  "shortcuts": [
-    {
-      "name": "Today's Workout",
-      "short_name": "Today",
-      "url": "./index.html?action=today"
-    },
-    {
-      "name": "FocusLab Settings",
-      "short_name": "Settings",
-      "url": "./index.html"
-    }
   ],
   "icons": [
     {

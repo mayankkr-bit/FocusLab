@@ -64,7 +64,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          gradle assembleDebug --stacktrace --no-daemon
+          gradle assembleDebug --console=plain --stacktrace --no-daemon
 
       - name: Build Release AAB (Signed if keystore secrets exist)
         env:
@@ -75,17 +75,17 @@ jobs:
         run: |
           if [ -n "$FL_KEYSTORE_B64" ] && [ -n "$FL_STORE_PASSWORD" ] && [ -n "$FL_KEY_ALIAS" ] && [ -n "$FL_KEY_PASSWORD" ]; then
             echo "Signing release AAB with repository keystore..."
+            trap 'rm -f app/focuslab-release.jks' EXIT
             echo "$FL_KEYSTORE_B64" | base64 -d > app/focuslab-release.jks
             gradle bundleRelease \
               -Pandroid.injected.signing.store.file="$(pwd)/app/focuslab-release.jks" \
               -Pandroid.injected.signing.store.password="$FL_STORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$FL_KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$FL_KEY_PASSWORD" \
-              --stacktrace --no-daemon
-            rm -f app/focuslab-release.jks
+              --console=plain --stacktrace --no-daemon
           else
             echo "Keystore secrets not configured — building unsigned release AAB..."
-            gradle bundleRelease --stacktrace --no-daemon
+            gradle bundleRelease --console=plain --stacktrace --no-daemon
           fi
 
       - name: Upload Debug APK Artifact

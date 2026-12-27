@@ -723,40 +723,41 @@ fun DailyBrainAgeExamModal(
                     }
 
                     6 -> {
-                        val rec = finalRec ?: return@Column
-                        Text("DEDICATED EXAM COMPLETE · ${rec.date}", fontFamily = PlusJakartaSans, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = colors.accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        Text(
-                            "${rec.brainAge.roundToInt()} yrs",
-                            fontFamily = JetBrainsMono, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold,
-                            color = colors.accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                        )
-                        val deltaTxt = when {
-                            chronoAge == null -> "Set your real age in Settings to compare"
-                            rec.deltaYears < 0 -> "${(-rec.deltaYears).roundToInt()} yrs younger than your age!"
-                            rec.deltaYears == 0.0 -> "Exact match to your real age"
-                            else -> "${rec.deltaYears.roundToInt()} yrs above your age"
-                        }
-                        Text(
-                            deltaTxt, fontFamily = PlusJakartaSans, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
-                            color = if (chronoAge != null && rec.deltaYears <= 0) colors.emerald else colors.amber,
-                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            rec.parts.forEach { p ->
-                                val label = BRAIN_EXAM_GUIDES.firstOrNull { it.key == p.key }?.label ?: p.key
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(label, fontFamily = PlusJakartaSans, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = colors.textMain)
-                                        Text("${p.detail} · ${p.score}", fontFamily = JetBrainsMono, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.accent)
-                                    }
-                                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(colors.bgSubtle)) {
-                                        Box(Modifier.fillMaxHeight().fillMaxWidth((p.score / 100f).coerceIn(0.04f, 1f)).clip(RoundedCornerShape(999.dp)).background(colors.accent))
+                        finalRec?.let { rec ->
+                            Text("DEDICATED EXAM COMPLETE · ${rec.date}", fontFamily = PlusJakartaSans, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = colors.accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Text(
+                                "${rec.brainAge.roundToInt()} yrs",
+                                fontFamily = JetBrainsMono, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold,
+                                color = colors.accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                            )
+                            val deltaTxt = when {
+                                chronoAge == null -> "Set your real age in Settings to compare"
+                                rec.deltaYears < 0 -> "${(-rec.deltaYears).roundToInt()} yrs younger than your age!"
+                                rec.deltaYears == 0.0 -> "Exact match to your real age"
+                                else -> "${rec.deltaYears.roundToInt()} yrs above your age"
+                            }
+                            Text(
+                                deltaTxt, fontFamily = PlusJakartaSans, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                                color = if (chronoAge != null && rec.deltaYears <= 0) colors.emerald else colors.amber,
+                                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                rec.parts.forEach { p ->
+                                    val label = BRAIN_EXAM_GUIDES.firstOrNull { it.key == p.key }?.label ?: p.key
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(label, fontFamily = PlusJakartaSans, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = colors.textMain)
+                                            Text("${p.detail} · ${p.score}", fontFamily = JetBrainsMono, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = colors.accent)
+                                        }
+                                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)).background(colors.bgSubtle)) {
+                                            Box(Modifier.fillMaxHeight().fillMaxWidth((p.score / 100f).coerceIn(0.04f, 1f)).clip(RoundedCornerShape(999.dp)).background(colors.accent))
+                                        }
                                     }
                                 }
                             }
-                        }
-                        TactileButton(onClick = onDismiss, isPrimaryCta = true, modifier = Modifier.fillMaxWidth().height(46.dp)) {
-                            Text("Save Brain Age", fontFamily = PlusJakartaSans, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.align(Alignment.Center))
+                            TactileButton(onClick = onDismiss, isPrimaryCta = true, modifier = Modifier.fillMaxWidth().height(46.dp)) {
+                                Text("Save Brain Age", fontFamily = PlusJakartaSans, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.align(Alignment.Center))
+                            }
                         }
                     }
 

@@ -297,6 +297,20 @@ fun ExcessFilterDrill(config: DrillSessionConfig) {
                                 if (sym == board.first) {
                                     correct++
                                     config.sound.tap(round)
+                                    if (round + 1 >= rounds) {
+                                        val mean = if (rts.isNotEmpty()) rts.average() else 2500.0
+                                        config.onComplete(
+                                            DrillRunMetrics(
+                                                gameId = config.gameId, stage = config.stage,
+                                                subLevel = config.subLevel, correctActions = correct,
+                                                wrongActions = wrong,
+                                                speedEfficiency = (1.0 - mean / 4500.0).coerceIn(0.0, 1.0),
+                                                responseTimesMs = rts.toList(),
+                                                primaryResult = "$correct / $rounds",
+                                                practiceMode = config.practiceMode,
+                                            )
+                                        )
+                                    } else round++
                                 } else {
                                     wrong++
                                     config.sound.softMiss()
@@ -309,23 +323,21 @@ fun ExcessFilterDrill(config: DrillSessionConfig) {
                                                 primaryResult = "$correct / $rounds",
                                             )
                                         )
-                                        return@TactileButton
-                                    }
-                                }
-                                if (round + 1 >= rounds) {
-                                    val mean = if (rts.isNotEmpty()) rts.average() else 2500.0
-                                    config.onComplete(
-                                        DrillRunMetrics(
-                                            gameId = config.gameId, stage = config.stage,
-                                            subLevel = config.subLevel, correctActions = correct,
-                                            wrongActions = wrong,
-                                            speedEfficiency = (1.0 - mean / 4500.0).coerceIn(0.0, 1.0),
-                                            responseTimesMs = rts.toList(),
-                                            primaryResult = "$correct / $rounds",
-                                            practiceMode = config.practiceMode,
+                                    } else if (round + 1 >= rounds) {
+                                        val mean = if (rts.isNotEmpty()) rts.average() else 2500.0
+                                        config.onComplete(
+                                            DrillRunMetrics(
+                                                gameId = config.gameId, stage = config.stage,
+                                                subLevel = config.subLevel, correctActions = correct,
+                                                wrongActions = wrong,
+                                                speedEfficiency = (1.0 - mean / 4500.0).coerceIn(0.0, 1.0),
+                                                responseTimesMs = rts.toList(),
+                                                primaryResult = "$correct / $rounds",
+                                                practiceMode = config.practiceMode,
+                                            )
                                         )
-                                    )
-                                } else round++
+                                    } else round++
+                                }
                             },
                             modifier = Modifier.weight(1f).height(76.dp),
                         ) {
@@ -693,6 +705,17 @@ fun PeripheralCountDrill(config: DrillSessionConfig) {
                             if (opt == targetCount) {
                                 correct++
                                 config.sound.tap(round)
+                                if (round + 1 >= rounds) {
+                                    config.onComplete(
+                                        DrillRunMetrics(
+                                            gameId = config.gameId, stage = config.stage,
+                                            subLevel = config.subLevel, correctActions = correct,
+                                            wrongActions = wrong, speedEfficiency = 0.76,
+                                            primaryResult = "$correct / $rounds",
+                                            practiceMode = config.practiceMode,
+                                        )
+                                    )
+                                } else round++
                             } else {
                                 wrong++
                                 config.sound.softMiss()
@@ -704,20 +727,18 @@ fun PeripheralCountDrill(config: DrillSessionConfig) {
                                             wrongActions = wrong, bossFailed = true,
                                         )
                                     )
-                                    return@TactileButton
-                                }
-                            }
-                            if (round + 1 >= rounds) {
-                                config.onComplete(
-                                    DrillRunMetrics(
-                                        gameId = config.gameId, stage = config.stage,
-                                        subLevel = config.subLevel, correctActions = correct,
-                                        wrongActions = wrong, speedEfficiency = 0.76,
-                                        primaryResult = "$correct / $rounds",
-                                        practiceMode = config.practiceMode,
+                                } else if (round + 1 >= rounds) {
+                                    config.onComplete(
+                                        DrillRunMetrics(
+                                            gameId = config.gameId, stage = config.stage,
+                                            subLevel = config.subLevel, correctActions = correct,
+                                            wrongActions = wrong, speedEfficiency = 0.76,
+                                            primaryResult = "$correct / $rounds",
+                                            practiceMode = config.practiceMode,
+                                        )
                                     )
-                                )
-                            } else round++
+                                } else round++
+                            }
                         },
                         modifier = Modifier.weight(1f).height(56.dp),
                     ) {

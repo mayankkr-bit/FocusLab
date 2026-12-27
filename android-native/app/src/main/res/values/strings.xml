@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">FocusLab</string>
+    <string name="notification_channel_name">FocusLab Reminders</string>
+    <string name="notification_channel_desc">Daily brain training reminders and streak protection alerts</string>
+</resources>

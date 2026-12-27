@@ -79,6 +79,7 @@ data class DrillRunMetrics(
     val interferenceCostMs: Double? = null,
     val accuracyOverridePct: Double? = null,
     val noTimeAxis: Boolean = false,
+    val chanceRate: Double? = null,
 )
 
 data class PacingResult(

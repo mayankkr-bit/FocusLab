@@ -47,5 +47,11 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <!-- Dispatches scheduled FocusLab phone-only OS reminder notifications -->
+        <receiver
+            android:name=".notifications.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
     </application>
 </manifest>

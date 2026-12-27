@@ -57,11 +57,28 @@ data class ProfileInfo(
 )
 
 @Serializable
+data class DailyBrainPart(
+    val key: String,
+    val score: Int,
+    val detail: String,
+)
+
+@Serializable
 data class DailyBrainExamRecord(
     val date: String,
     val brainAge: Double,
     val deltaYears: Double,
     val score: Int,
+    val ca: Int? = null,
+    val conf: Int = 94,
+    val parts: List<DailyBrainPart> = emptyList(),
+)
+
+@Serializable
+data class DailySeededRecord(
+    val score: Int,
+    val hits: Int,
+    val sec: Double,
 )
 
 @Serializable
@@ -128,6 +145,8 @@ data class FocusLabState(
     val distractionShield: Boolean = false,
     val bossCrests: Int = 0,
     val gauntletUnlocked: Boolean = false,
+    val gauntletBest: Int = 0,
+    val dailySeeded: Map<String, DailySeededRecord> = emptyMap(),
     val soundPack: String = "glass",
     val haptics: Boolean = true,
     val profile: ProfileInfo = ProfileInfo(),

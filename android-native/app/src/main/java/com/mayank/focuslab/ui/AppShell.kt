@@ -156,7 +156,7 @@ fun FocusLabAppShell(
                     content(Modifier.fillMaxSize())
                     // Floating Scroll-to-Top button on outer tabs
                     if (!inArena) {
-                        AnimatedVisibility(
+                        androidx.compose.animation.AnimatedVisibility(
                             visible = showScrollToTop,
                             enter = fadeIn() + scaleIn(),
                             exit = fadeOut() + scaleOut(),

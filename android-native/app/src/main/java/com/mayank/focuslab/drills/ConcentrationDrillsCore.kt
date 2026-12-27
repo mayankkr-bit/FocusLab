@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleListOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -86,7 +85,7 @@ fun SchulteGridDrill(config: DrillSessionConfig, reverse: Boolean) {
     var wrong by remember { mutableIntStateOf(0) }
     var startedAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var lastTapAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
     var flashBadIdx by remember { mutableIntStateOf(-1) }
     var completed by remember { mutableStateOf(false) }
 
@@ -114,8 +113,8 @@ fun SchulteGridDrill(config: DrillSessionConfig, reverse: Boolean) {
     LaunchedEffect(nextTarget, completed) {
         val elapsedSec = (System.currentTimeMillis() - startedAt) / 1000.0
         config.onHudUpdate(
-            stepText = if (reverse) "Find $nextTarget → 1" else "Find $nextTarget / $total",
-            timerText = if (config.practiceMode) "∞" else String.format("%.1fs", elapsedSec),
+            if (reverse) "Find $nextTarget → 1" else "Find $nextTarget / $total",
+            if (config.practiceMode) "∞" else String.format("%.1fs", elapsedSec),
         )
     }
 
@@ -263,7 +262,7 @@ fun ExcessFilterDrill(config: DrillSessionConfig) {
     var correct by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var roundStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     val board = remember(round) {
         val dup = symbols.random()
@@ -368,7 +367,7 @@ fun Chrono10Drill(config: DrillSessionConfig) {
     var startMs by remember { mutableLongStateOf(0L) }
     var elapsedDisplay by remember { mutableStateOf(0.0) }
     var lastErrorMs by remember { mutableStateOf<Double?>(null) }
-    val errorsMs = remember { mutableDoubleListOf() }
+    val errorsMs = remember { mutableListOf<Double>() }
 
     LaunchedEffect(running) {
         while (running) {

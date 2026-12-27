@@ -204,7 +204,7 @@ internal fun IqCountdownBar(progress: Float, maxWidth: Dp = 320.dp) {
     }
 }
 
-private fun iqOptionBg(
+internal fun iqOptionBg(
     state: Int, // 0=normal, 1=ok, 2=wrong
     bgCard: Color,
     emeraldSoft: Color,
@@ -215,7 +215,7 @@ private fun iqOptionBg(
     else -> bgCard
 }
 
-private fun iqOptionBorder(
+internal fun iqOptionBorder(
     state: Int,
     borderSoft: Color,
     emerald: Color,

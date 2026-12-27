@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleListOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +138,7 @@ fun DominantArrowDrill(config: DrillSessionConfig) {
     var correct by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var trialStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     val cluster = remember(idx) {
         val dominant = arrows.random()
@@ -298,7 +297,7 @@ fun SwitchStormDrill(config: DrillSessionConfig) {
     var correct by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var trialStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     val card = remember(idx) {
         val num = Random.nextInt(1, 99)
@@ -394,7 +393,7 @@ fun RhythmDistractionDrill(config: DrillSessionConfig) {
     var misses by remember { mutableIntStateOf(0) }
     var extraTaps by remember { mutableIntStateOf(0) }
     var baitTaps by remember { mutableIntStateOf(0) }
-    val errSamples = remember { mutableDoubleListOf() }
+    val errSamples = remember { mutableListOf<Double>() }
 
     LaunchedEffect(Unit) {
         delay(650)

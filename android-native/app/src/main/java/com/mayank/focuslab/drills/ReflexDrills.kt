@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleListOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -66,7 +65,7 @@ fun VectorSwipeDrill(config: DrillSessionConfig) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var trialStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
     val current = remember(idx) { dirs.random() }
     var swiped by remember { mutableStateOf(false) }
 
@@ -155,7 +154,7 @@ fun ChromaShiftDrill(config: DrillSessionConfig) {
     var goAtMs by remember { mutableLongStateOf(0L) }
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     LaunchedEffect(idx) {
         state = "wait"
@@ -267,9 +266,9 @@ fun StroopDrill(config: DrillSessionConfig, classicThreeBlock: Boolean) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var trialStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val allRts = remember { mutableDoubleListOf() }
-    val congruentRts = remember { mutableDoubleListOf() }
-    val incongruentRts = remember { mutableDoubleListOf() }
+    val allRts = remember { mutableListOf<Double>() }
+    val congruentRts = remember { mutableListOf<Double>() }
+    val incongruentRts = remember { mutableListOf<Double>() }
 
     val block = if (classicThreeBlock) (idx / 8) + 1 else 3 // 1=neutral, 2=congruent, 3=incongruent
     val stimulus = remember(idx) {
@@ -383,7 +382,7 @@ fun DualNodeSyncDrill(config: DrillSessionConfig) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var trialStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     LaunchedEffect(idx) {
         trialStart = System.currentTimeMillis()
@@ -443,7 +442,7 @@ fun RapidNumberPickDrill(config: DrillSessionConfig) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var startMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     val pickMax = (round / 2) % 2 == 1
     val nums = remember(round) { (1..99).shuffled().take(6) }
@@ -500,7 +499,7 @@ fun EvenOddDashDrill(config: DrillSessionConfig) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var startMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
     val num = remember(idx) { Random.nextInt(10, 999) }
 
     LaunchedEffect(idx) { startMs = System.currentTimeMillis(); config.onHudUpdate("Card ${idx + 1}/$trials", "Even/Odd") }
@@ -614,7 +613,7 @@ fun SpeedMathCheckDrill(config: DrillSessionConfig) {
     var hits by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
     var startMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val rts = remember { mutableDoubleListOf() }
+    val rts = remember { mutableListOf<Double>() }
 
     val eq = remember(idx, config.stage) {
         val a = Random.nextInt(3, 12 + config.stage * 2)

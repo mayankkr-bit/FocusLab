@@ -115,7 +115,21 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          gradle assembleDebug --console=plain --stacktrace --no-daemon
+          set -o pipefail
+          LOG="/tmp/gradle-debug.log"
+          set +e
+          gradle assembleDebug --console=plain --stacktrace --no-daemon 2>&1 | tee "$LOG"
+          RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo ""
+            echo "========================================="
+            echo "KOTLIN / GRADLE ERROR SUMMARY (DEBUG APK)"
+            echo "========================================="
+            grep -E '^e:|> Task .* FAILED|Execution failed for task|^FAILURE:' "$LOG" || true
+            echo "========================================="
+            exit "$RC"
+          fi
 
       - name: Build Release AAB (Signed if keystore secrets exist)
         env:
@@ -124,6 +138,9 @@ jobs:
           FL_KEY_ALIAS: ${{ secrets.FL_KEY_ALIAS }}
           FL_KEY_PASSWORD: ${{ secrets.FL_KEY_PASSWORD }}
         run: |
+          set -o pipefail
+          LOG="/tmp/gradle-release.log"
+          set +e
           if [ -n "$FL_KEYSTORE_B64" ] && [ -n "$FL_STORE_PASSWORD" ] && [ -n "$FL_KEY_ALIAS" ] && [ -n "$FL_KEY_PASSWORD" ]; then
             echo "Signing release AAB with repository keystore..."
             trap 'rm -f app/focuslab-release.jks' EXIT
@@ -133,10 +150,22 @@ jobs:
               -Pandroid.injected.signing.store.password="$FL_STORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$FL_KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$FL_KEY_PASSWORD" \
-              --console=plain --stacktrace --no-daemon
+              --console=plain --stacktrace --no-daemon 2>&1 | tee "$LOG"
+            RC=${PIPESTATUS[0]}
           else
             echo "Keystore secrets not configured — building unsigned release AAB..."
-            gradle bundleRelease --console=plain --stacktrace --no-daemon
+            gradle bundleRelease --console=plain --stacktrace --no-daemon 2>&1 | tee "$LOG"
+            RC=${PIPESTATUS[0]}
+          fi
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            echo ""
+            echo "==========================================="
+            echo "KOTLIN / GRADLE ERROR SUMMARY (RELEASE AAB)"
+            echo "==========================================="
+            grep -E '^e:|> Task .* FAILED|Execution failed for task|^FAILURE:' "$LOG" || true
+            echo "==========================================="
+            exit "$RC"
           fi
 
       - name: Upload Debug APK Artifact
